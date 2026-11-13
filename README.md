@@ -158,3 +158,29 @@ for (AlbumWithArtist result : results) {
 ## License
 
 This project is intended for educational and learning purposes.
+
+## Example Output
+
+Below is an example of the application output for read operations. Insert, update, and delete operations are not included in this example because they modify data in the database.
+
+```text
+All artists:
+Artist { id = 1, name = 'Pink Floyd', type = 'band', formationYear = 1965, dissolutionYear = 2014, officialSite = 'https://www.pinkfloyd.com' }
+...
+
+Discography {
+    artist = Artist { id = 1, name = 'Pink Floyd', type = 'band', formationYear = 1965, dissolutionYear = 2014, officialSite = 'https://www.pinkfloyd.com' }
+    albums =
+        [Album { id = 1, artistId = 1, title = 'The Dark Side of the Moon', releaseYear = 1973, publisher = 'Harvest' }, Album { id = 6, artistId = 1, title = 'Some Album Title', releaseYear = 2026, publisher = 'EMI' }]
+}
+
+Albums from publisher EMI:
+AlbumWithArtist {
+    artist = Pink Floyd
+    album = Some Album Title (2026), EMI
+}
+AlbumWithArtist {
+    artist = Queen
+    album = A Night at the Opera (1975), EMI
+}
+```
