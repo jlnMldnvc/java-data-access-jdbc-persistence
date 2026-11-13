@@ -182,3 +182,29 @@ for (AlbumWithArtist item : result) {
 ## Licenca
 
 Ovaj projekat je namenjen za učenje i razvoj.
+
+## Primer izlaza
+
+Ispod je primer izlaza aplikacije za operacije čitanja. Unos, izmena i brisanje nisu uključeni u ovaj primer, jer menjaju podatke u bazi.
+
+```text
+All artists:
+Artist { id = 1, name = 'Pink Floyd', type = 'band', formationYear = 1965, dissolutionYear = 2014, officialSite = 'https://www.pinkfloyd.com' }
+...
+
+Discography {
+    artist = Artist { id = 1, name = 'Pink Floyd', type = 'band', formationYear = 1965, dissolutionYear = 2014, officialSite = 'https://www.pinkfloyd.com' }
+    albums =
+        [Album { id = 1, artistId = 1, title = 'The Dark Side of the Moon', releaseYear = 1973, publisher = 'Harvest' }, Album { id = 6, artistId = 1, title = 'Some Album Title', releaseYear = 2026, publisher = 'EMI' }]
+}
+
+Albums from publisher EMI:
+AlbumWithArtist {
+    artist = Pink Floyd
+    album = Some Album Title (2026), EMI
+}
+AlbumWithArtist {
+    artist = Queen
+    album = A Night at the Opera (1975), EMI
+}
+```
