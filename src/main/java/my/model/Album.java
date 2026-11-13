@@ -1,0 +1,59 @@
+package my.model;
+
+public class Album {
+    private int id;
+    private int artistId;
+    private String title;
+    private int releaseYear;
+    private String publisher;
+
+    public Album() {
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public int getArtistId() {
+        return artistId;
+    }
+
+    public void setArtistId(int artistId) {
+        this.artistId = artistId;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public int getReleaseYear() {
+        return releaseYear;
+    }
+
+    public void setReleaseYear(int releaseYear) {
+        this.releaseYear = releaseYear;
+    }
+
+    public String getPublisher() {
+        return publisher;
+    }
+
+    public void setPublisher(String publisher) {
+        this.publisher = publisher;
+    }
+
+    @Override
+    public String toString() {
+        return "Album { " +
+                "id = " + id +
+                ", artistId = " + artistId +
+                ", title = '" + title + '\'' +
+                ", releaseYear = " + releaseYear +
+                ", publisher = '" + publisher + '\'' +
+                " }";
+    }
+}
