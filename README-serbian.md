@@ -64,13 +64,26 @@ src/
 │       └── database.sql
 ```
 
-## Preduvjeti
+## Preduslovi
 
-Pre nego što pokrenem projekat, moram imati:
+Za pokretanje projekta potrebno je:
 - Javu 25 ili kompatibilnu verziju
 - MySQL Server
 - MySQL JDBC driver
 - IDE (po izboru, npr. IntelliJ IDEA)
+
+## Funkcionalnosti
+
+- CRUD operacije za izvođače i albume.
+- Prikaz svih izvođača, izvođača po ID-u, solo izvođača i izvođača formiranih posle zadate godine.
+- Prikaz diskografije izvođača po ID-u. Podaci o izvođaču i albumima povezuju se ručno pomoću odvojenih JDBC upita.
+- Prikaz albuma određene izdavačke kuće zajedno sa pripadajućim izvođačima pomoću SQL `JOIN` upita.
+- Rezultati se mapiraju u Java objekte; aplikacija ne koristi ORM.
+
+## Baza podataka
+
+SQL skripta za kreiranje baze i tabela nalazi se u `src/main/resources/database.sql`.
+Pokrenite je pre pokretanja aplikacije. U `DatabaseUtil.java` podesite lokalne podatke za konekciju; nemojte commit-ovati stvarnu lozinku.
 
 ## Podešavanje baze podataka
 
