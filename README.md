@@ -29,7 +29,7 @@ Projekat prikazuje kako se u Javi radi pristup SQL bazi pomoću JDBC-a, bez fram
 Posebno je obrađeno i povezivanje između izvođača i albuma:
 - jedan artist može imati više albuma
 - album sadrži `artist_id`
-- diskografija se gradi ručno preko više JDBC upita ili JOIN upita
+- diskografija se gradi ručno preko više JDBC upita ili jednog JOIN upita
 
 ## Tehnologije
 
@@ -56,31 +56,32 @@ src/
 │       │   │   ├── Artist.java
 │       │   │   ├── AlbumWithArtist.java
 │       │   │   ├── Discography.java
-│       │   │   └── ...
 │       │   ├── service/
 │       │   │   └── DiscographyService.java
 │       │   └── util/
 │       │       └── DatabaseUtil.java
+│   └── resources/
+│       └── database.sql
 ```
 
 ## Preduvjeti
 
-Pre nego što pokreneš projekat, moraš imati:
-- Javu 17+ ili kompatibilnu verziju
+Pre nego što pokrenem projekat, moram imati:
+- Javu 25 ili kompatibilnu verziju
 - MySQL Server
 - MySQL JDBC driver
-- IDE (po izboru)
+- IDE (po izboru, npr. IntelliJ IDEA)
 
 ## Podešavanje baze podataka
 
-U datoteci `DatabaseUtil.java` definišeš konekcioni string:
+U datoteci `DatabaseUtil.java` definišem konekcioni string:
 
 ```java
 private static final String DB_NAME = "java-data-access-jpa-perzistencija";
 private static final String URL =
         "jdbc:mysql://localhost:3306/" + DB_NAME + "?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true";
-private static final String USER = "root";
-private static final String PASSWORD = "root";
+private static final String USER = "...";
+private static final String PASSWORD = "...";
 ```
 
 ### Primer kreiranja baze
@@ -114,7 +115,7 @@ CREATE TABLE album (
 
 ## Pokretanje projekta
 
-1. Ujisti se da je MySQL server pokrenut.
+1. Uveri se da je MySQL server pokrenut.
 2. Kreiraj bazu i tabele prema gornjim SQL komandom.
 3. U `DatabaseUtil.java` postavi korisničko ime, lozinku i naziv baze.
 4. Pokreni `Main.java`.
@@ -152,9 +153,7 @@ System.out.println(discography);
 ### Prikaz albuma određene izdavačke kuće zajedno sa izvođačima
 
 ```java
-List<AlbumWithArtist> result =
-        discographyService.getAlbumWithArtist("EMI");
-
+List<AlbumWithArtist> result = discographyService.getAlbumWithArtist("EMI");
 for (AlbumWithArtist item : result) {
     System.out.println(item);
 }
@@ -169,13 +168,4 @@ for (AlbumWithArtist item : result) {
 
 ## Licenca
 
-Ovaj projekat je namenjen za učenje i razvoj. Ako želiš, možeš dodati sopstvenu licencu (npr. MIT ili Apache 2.0).
-
-## Autor
-
-Ako želiš, mogu odmah da napravim i:
-- testni SQL setup
-- `.gitignore`
-- `LICENSE`
-- verziju README-a za engleski jezik
-- README sa screenshotovima i primerima izlaza
+Ovaj projekat je namenjen za učenje i razvoj.
