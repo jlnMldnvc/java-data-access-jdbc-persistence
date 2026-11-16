@@ -1,6 +1,7 @@
 package my.model;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class Discography {
     private Artist artist;
@@ -17,6 +18,11 @@ public class Discography {
 
     @Override
     public String toString() {
-        return "Discography {\n    artist = " + artist + "\n    albums =\n        " + albums + "\n}";
+        /*return "Discography {\n    artist = " + artist + "\n    albums =\n        " + albums + "\n}";*/
+        //
+        String albumLines = albums.stream()
+                .map(a -> "        " + a)
+                .collect(Collectors.joining("\n"));
+        return "Discography {\n    artist = " + artist + "\n    albums =\n" + albumLines + "\n}";
     }
 }

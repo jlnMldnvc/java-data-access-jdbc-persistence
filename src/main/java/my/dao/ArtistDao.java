@@ -9,20 +9,23 @@ import java.sql.SQLException;
 import java.util.List;
 
 public class ArtistDao {
-    public void insertArtist(Artist artist) {
+    public boolean insertArtist(Artist artist) {
         String sql = """
                 INSERT INTO artist (name, type, formation_year, dissolution_year, official_site) 
                 VALUES (?, ?, ?, ?, ?)""";
         try (Connection connection = DatabaseUtil.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             DaoHelpers.setArtistFields(artist, statement);
-            statement.executeUpdate();
+            //statement.executeUpdate();
+            return statement.executeUpdate() > 0;
         } catch (SQLException e) {
-            e.printStackTrace();
+            //e.printStackTrace();
+            throw new RuntimeException("Failed to insert artist.", e);
         }
+        //return false;
     }
 
-    public void updateArtist(int id, Artist artist) {
+    public /*void*/ boolean updateArtist(int id, Artist artist) {
         String sql = """
                 UPDATE artist 
                 SET name = ?, type = ?, formation_year = ?, dissolution_year = ?, official_site = ? 
@@ -31,21 +34,32 @@ public class ArtistDao {
              PreparedStatement statement = connection.prepareStatement(sql)) {
             DaoHelpers.setArtistFields(artist, statement);
             statement.setInt(6, id);
-            statement.executeUpdate();
+            //statement.executeUpdate();
+            return statement.executeUpdate() > 0;
         } catch (SQLException e) {
             e.printStackTrace();
+            return false;
         }
     }
 
-    public void deleteArtist(int id) {
+    public boolean deleteArtist(int id) {
         String sql = "DELETE FROM artist WHERE id = ?";
+        int executed = -1;
         try (Connection connection = DatabaseUtil.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, id);
-            statement.executeUpdate();
+            /*executed = statement.executeUpdate();
+            if (executed > 0) {
+                //IO.println("Delete " + executed + " rows affected.");
+                return true;
+            }*/
+            return statement.executeUpdate() > 0;
         } catch (SQLException e) {
-            e.printStackTrace();
+            //e.printStackTrace();
+            throw new RuntimeException("Failed to delete artist with ID " + id, e);
         }
+        //IO.println("Delete failed.");
+        //return false;
     }
 
     public List<Artist> getAllArtists() {

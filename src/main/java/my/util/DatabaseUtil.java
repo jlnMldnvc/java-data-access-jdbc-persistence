@@ -12,6 +12,7 @@ public class DatabaseUtil {
     private static final String USER = "root";
     private static final String PASSWORD = "root";
 
+
     public static Connection getConnection() throws SQLException {
         return DriverManager.getConnection(URL, USER, PASSWORD);
     }

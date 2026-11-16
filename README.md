@@ -1,111 +1,155 @@
-# Java JDBC Project: Artists and Albums
+# Artists and Albums: Java JDBC Project
 
-This project demonstrates how to work with a MySQL database using Java JDBC, without an ORM. It includes CRUD operations, DAO and service layers, and mapping query results to Java objects.
+A console application that manages musical artists and their albums in a MySQL database. It uses plain JDBC (no ORM), a DAO layer, a small service layer and a `RowMapper` that turns database rows into Java objects.
+
+Serbian version: [README-serbian.md](README-serbian.md)
 
 ## Contents
 
 - [Project Overview](#project-overview)
+- [Origin](#origin)
 - [Features](#features)
 - [Technologies](#technologies)
 - [Project Structure](#project-structure)
 - [Prerequisites](#prerequisites)
 - [Database Setup](#database-setup)
 - [Running the Project](#running-the-project)
+- [Console Menu](#console-menu)
 - [Usage Examples](#usage-examples)
+- [Example Output](#example-output)
 - [Notes](#notes)
 - [License](#license)
 
 ## Project Overview
 
-The application manages musical artists and their albums. It uses Java classes to represent database records and maps JDBC `ResultSet` rows to those objects.
+The program reads and changes two tables, `artist` and `album`. An album belongs to one artist (`album.artist_id`), and one artist can have many albums.
 
-The main classes include:
+Main classes:
 
-- Models: `Artist`, `Album`, `Discography`, and `AlbumWithArtist`
-- DAO classes: `ArtistDao` and `AlbumDao`
-- Service class: `DiscographyService`
-- `RowMapper` for mapping query results to Java objects
+- Models: `Artist`, `Album`, `Discography`, `AlbumWithArtist`
+- DAO classes: `ArtistDao`, `AlbumDao`, with shared code in `DaoHelpers`
+- `RowMapper<T>`: a functional interface that maps one `ResultSet` row to an object of type `T`
+- Service: `DiscographyService`
+- Utility: `DatabaseUtil` (creates the JDBC connection)
+
+## Origin
+
+This is my own implementation of a JDBC practice exercise (artists and albums, CRUD, discography, publisher query). The requirements come from that exercise. The code, the structure and this README are my own work.
+
+The earlier, simpler versions of the code are kept as comments on purpose (for example, the first versions of the queries that did not use `RowMapper`). This way you can see how the solution grew step by step.
 
 ## Features
 
-- CRUD operations for artists and albums
-- Retrieve all artists or find an artist by ID
-- Filter artists by type or formation year
-- Retrieve an artist's discography by artist ID, using separate JDBC queries to retrieve and connect the artist and album data
-- Retrieve albums from a specified publisher together with their artists using an SQL `JOIN`
-- Map query results to Java objects; the application does not use an ORM
+- Add, show, edit and delete artists
+- Show all artists or one artist by ID
+- Filter artists by type (`solo` or `band`) or by formation year (formed after a given year)
+- Show all albums, or the albums of one artist
+- Show an artist's discography. The artist and the albums are read with separate JDBC queries and combined in Java
+- Show all albums of a publisher together with their artists, using one SQL `JOIN`
+- Rows are mapped to Java objects (`Artist`, `Album`). The application never prints a `ResultSet` directly
+
+`AlbumDao` also has insert, update and delete methods, but the console menu only reads albums.
 
 ## Technologies
 
 - Java 25
 - MySQL
-- JDBC
-- IntelliJ IDEA or another Java IDE
+- JDBC (MySQL Connector/J)
+- Maven
+- IntelliJ IDEA (or another Java IDE)
+
+`Main.java` uses a top-level `void main()` method without a class declaration. This is why Java 25 is required.
 
 ## Project Structure
 
 ```text
-src/
-├── main/
-│   ├── java/
-│   │   └── my/
-│   │       ├── Main.java
-│   │       ├── dao/
-│   │       │   ├── AlbumDao.java
-│   │       │   ├── ArtistDao.java
-│   │       │   ├── DaoHelpers.java
-│   │       │   └── RowMapper.java
-│   │       ├── model/
-│   │       │   ├── Album.java
-│   │       │   ├── AlbumWithArtist.java
-│   │       │   ├── Artist.java
-│   │       │   └── Discography.java
-│   │       ├── service/
-│   │       │   └── DiscographyService.java
-│   │       └── util/
-│   │           └── DatabaseUtil.java
-│   └── resources/
-│       └── database.sql
+java-data-access-jpa-perzistencija/
+├── pom.xml
+├── README.md
+├── README-serbian.md
+└── src/
+    └── main/
+        ├── java/
+        │   └── my/
+        │       ├── Main.java
+        │       ├── dao/
+        │       │   ├── AlbumDao.java
+        │       │   ├── ArtistDao.java
+        │       │   ├── DaoHelpers.java
+        │       │   └── RowMapper.java
+        │       ├── model/
+        │       │   ├── Album.java
+        │       │   ├── AlbumWithArtist.java
+        │       │   ├── Artist.java
+        │       │   └── Discography.java
+        │       ├── service/
+        │       │   └── DiscographyService.java
+        │       └── util/
+        │           └── DatabaseUtil.java
+        └── resources/
+            └── database.sql
 ```
 
 ## Prerequisites
 
-You will need:
-
-- Java 25
+- JDK 25
 - MySQL Server
-- MySQL Connector/J (the MySQL JDBC driver)
-- An IDE, such as IntelliJ IDEA
+- Maven (included in IntelliJ IDEA)
+- MySQL Connector/J (added as a dependency in `pom.xml`)
 
 ## Database Setup
 
-The SQL script for creating the database and tables is located at `src/main/resources/database.sql`. Run it before starting the application.
+The script `src/main/resources/database.sql` creates the database `java-data-access-jpa-perzistencija` and both tables, and inserts a few test rows (5 artists, 5 albums). The script drops and creates the tables again, so running it resets the data.
 
-Configure the database name and your local connection credentials in `DatabaseUtil.java`. Do not commit real passwords or other sensitive credentials to the repository.
+| Table | Columns |
+|---|---|
+| `artist` | `id`, `name`, `type` (`solo` or `band`), `formation_year`, `dissolution_year` (can be empty), `official_site` (can be empty) |
+| `album` | `id`, `artist_id` (foreign key to `artist`), `title`, `release_year`, `publisher` |
 
-The database name must match in the SQL script and `DatabaseUtil.java`. For example:
+If you delete an artist, the albums of that artist are deleted too (`ON DELETE CASCADE`).
+
+The connection settings are in `DatabaseUtil.java`:
 
 ```java
-private static final String DB_NAME = "java_data_access_jpa_perzistencija";
+private static final String DB_NAME = "java-data-access-jpa-perzistencija";
 private static final String URL =
         "jdbc:mysql://localhost:3306/" + DB_NAME
                 + "?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true";
-private static final String USER = "...";
-private static final String PASSWORD = "...";
+private static final String USER = "...";      //  local MySQL user
+private static final String PASSWORD = "...";  //  local MySQL password
 ```
 
-Make sure MySQL Connector/J is available to the project, either through your build configuration or the IDE's classpath settings.
+The database name must be the same in the script and in `DatabaseUtil.java`. Do not commit real password to the repository.
 
 ## Running the Project
 
 1. Start the MySQL server.
-2. Run `src/main/resources/database.sql` to create the database and tables.
-3. Configure the database name and local credentials in `DatabaseUtil.java`.
-4. Run `Main.java`.
+2. Run `src/main/resources/database.sql`.
+3. Set `USER` and `PASSWORD` in `DatabaseUtil.java`.
+4. Run `Main.java` from the IDE.
+
+## Console Menu
+
+| Option | Action |
+|---|---|
+| 1 | Add a new artist (adds a fixed example artist, Miley Cyrus) |
+| 2 | Show all artists |
+| 3 | Show an artist by ID |
+| 4 | Delete an artist (the albums of the artist are deleted too) |
+| 5 | Edit an artist |
+| 6 | Show all albums |
+| 7 | Filter artists by type |
+| 8 | Filter artists by formation year |
+| 9 | Show the albums of an artist |
+| 10 | Show an artist's discography |
+| 11 | Show the albums of a publisher with their artists |
+| 12 | Exit |
+
+The program asks for the ID, type, year or publisher when it needs it.
 
 ## Usage Examples
 
-### Retrieve all artists
+### Get all artists
 
 ```java
 ArtistDao artistDao = new ArtistDao();
@@ -116,7 +160,7 @@ for (Artist artist : artists) {
 }
 ```
 
-### Retrieve albums by artist ID
+### Get the albums of an artist
 
 ```java
 AlbumDao albumDao = new AlbumDao();
@@ -127,60 +171,65 @@ for (Album album : albums) {
 }
 ```
 
-### Retrieve an artist's discography
+### Get the discography of an artist
 
 ```java
-DiscographyService discographyService = new DiscographyService();
-Discography discography =
-        discographyService.getDiscographyByArtistId(1);
+DiscographyService discographyService = new DiscographyService(artistDao, albumDao);
+Discography discography = discographyService.getDiscographyByArtistId(1);
 
 System.out.println(discography);
 ```
 
-### Retrieve albums from a publisher with their artists
+### Get the albums of a publisher together with their artists
 
 ```java
-List<AlbumWithArtist> results =
-        discographyService.getAlbumWithArtist("EMI");
+List<AlbumWithArtist> results = albumDao.getAlbumsWithArtistsByPublisher("EMI");
 
 for (AlbumWithArtist result : results) {
     System.out.println(result);
 }
 ```
 
-## Notes
-
-- This is an educational project for learning JDBC.
-- The discography query retrieves the artist and albums using separate JDBC queries, then combines the results in Java.
-- The publisher query uses an SQL `JOIN` to retrieve each album together with its artist.
-- The project does not use Hibernate or another ORM.
-
-## License
-
-This project is intended for educational and learning purposes.
-
 ## Example Output
 
-Below is an example of the application output for read operations. Insert, update, and delete operations are not included in this example because they modify data in the database.
+The output below uses the test data from `database.sql`. Operations that change data (add, edit, delete) are not shown.
+
+Filter artists by type (`solo`):
 
 ```text
-All artists:
-Artist { id = 1, name = 'Pink Floyd', type = 'band', formationYear = 1965, dissolutionYear = 2014, officialSite = 'https://www.pinkfloyd.com' }
-...
+Artists where type is 'solo':
+Artist { id = 2, name = 'Adele', type = 'solo', formationYear = 2006, dissolutionYear = null, officialSite = 'https://www.adele.com' }
+Artist { id = 4, name = 'Sia', type = 'solo', formationYear = 1999, dissolutionYear = null, officialSite = 'https://www.sia.net' }
+```
 
+Discography of the artist with ID 1:
+
+```text
 Discography {
     artist = Artist { id = 1, name = 'Pink Floyd', type = 'band', formationYear = 1965, dissolutionYear = 2014, officialSite = 'https://www.pinkfloyd.com' }
     albums =
-        [Album { id = 1, artistId = 1, title = 'The Dark Side of the Moon', releaseYear = 1973, publisher = 'Harvest' }, Album { id = 6, artistId = 1, title = 'Some Album Title', releaseYear = 2026, publisher = 'EMI' }]
-}
-
-Albums from publisher EMI:
-AlbumWithArtist {
-    artist = Pink Floyd
-    album = Some Album Title (2026), EMI
-}
-AlbumWithArtist {
-    artist = Queen
-    album = A Night at the Opera (1975), EMI
+        [Album { id = 1, artistId = 1, title = 'The Dark Side of the Moon', releaseYear = 1973, publisher = 'Harvest' }]
 }
 ```
+
+Albums of the publisher `EMI` with their artists:
+
+```text
+AlbumWithArtist  {
+    artist = Artist { id = 5, name = 'Queen', type = 'band', formationYear = 1970, dissolutionYear = 2018, officialSite = 'https://www.queenonline.com' }
+    album =
+        Album { id = 5, artistId = 5, title = 'A Night at the Opera', releaseYear = 1975, publisher = 'EMI' }
+}
+```
+
+## Notes
+
+- This is an educational project for learning JDBC. It does not use Hibernate, JPA or any other ORM.
+- The discography is built with two queries (`getArtistById` and `getAlbumsByArtistId`) and combined in Java. The publisher query uses one `JOIN`.
+- SQL parameters are always passed with `PreparedStatement`, never joined into the SQL text.
+- Every DAO call opens its own database connection. This keeps the code simple, but it is not meant for a real application.
+- Database errors are printed to the console and the program continues. A real application would handle them in a better way.
+
+## License
+
+This is a personal learning project. All rights reserved.
