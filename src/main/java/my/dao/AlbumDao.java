@@ -19,7 +19,6 @@ public class AlbumDao {
             DaoHelpers.setAlbumFields(album, statement);
             statement.executeUpdate();
         } catch (SQLException e) {
-            //e.printStackTrace();
             throw new RuntimeException("Failed to insert album " + album, e);
         }
     }
@@ -35,7 +34,6 @@ public class AlbumDao {
             statement.setInt(5, id);
             statement.executeUpdate();
         } catch (SQLException e) {
-            //e.printStackTrace();
             throw new RuntimeException("Failed to update album with ID " + id, e);
         }
     }
@@ -49,7 +47,6 @@ public class AlbumDao {
             statement.setInt(1, id);
             statement.executeUpdate();
         } catch (SQLException e) {
-            //e.printStackTrace();
             throw new RuntimeException("Failed to delete album with ID " + id, e);
         }
     }

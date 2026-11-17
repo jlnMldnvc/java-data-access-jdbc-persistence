@@ -63,7 +63,7 @@ public class Artist {
                 ", type = '" + type + '\'' +
                 ", formationYear = " + formationYear +
                 ", dissolutionYear = " + dissolutionYear +
-                ", officialSite = '" + officialSite + '\'' +
+                ", officialSite = " + (officialSite == null ? "null" : "'" + officialSite + "'") +
                 " }";
     }
 }

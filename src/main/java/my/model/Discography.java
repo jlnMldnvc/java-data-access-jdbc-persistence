@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 public class Discography {
-    private Artist artist;
+    private final Artist artist;
     private List<Album> albums;
 
     public void setAlbums(List<Album> albums) {
@@ -18,11 +18,10 @@ public class Discography {
 
     @Override
     public String toString() {
-        /*return "Discography {\n    artist = " + artist + "\n    albums =\n        " + albums + "\n}";*/
-        //
         String albumLines = albums.stream()
                 .map(a -> "        " + a)
                 .collect(Collectors.joining("\n"));
+
         return "Discography {\n    artist = " + artist + "\n    albums =\n" + albumLines + "\n}";
     }
 }

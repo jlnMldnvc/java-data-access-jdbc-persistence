@@ -1,4 +1,4 @@
-package my;
+package my.inputMenu;
 
 import java.util.Scanner;
 
@@ -22,7 +22,7 @@ public class InputHelpers {
         return value.isEmpty() ? null : value;
     }
 
-    public static int readPositiveNumber(String prompt) {
+    public static int readPositiveInt(String prompt) {
         while (true) {
             IO.println(prompt);
             String input = scanner.nextLine().trim();
@@ -32,8 +32,7 @@ public class InputHelpers {
                     return value;
                 }
             } catch (NumberFormatException e) {
-                //e.printStackTrace();
-                // ignore
+                e.printStackTrace();
             }
             IO.println("Enter a valid positive number.");
         }
