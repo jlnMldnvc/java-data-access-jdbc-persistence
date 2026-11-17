@@ -25,8 +25,7 @@ public class ArtistCRUD {
 
     public static void filterArtistsByType(/*String type*/) {
         //
-        /*IO.println("Enter Artist type, either 'solo' or 'band'");
-        String type = scanner.nextLine().toLowerCase().trim();*/
+        /*String type = scanner.nextLine().toLowerCase().trim();*/
         //
         String type = InputHelpers.readArtistType();
         //
@@ -60,8 +59,7 @@ public class ArtistCRUD {
 
     public static void editArtist(/*int id*/) {
         //
-            /*IO.println("Enter Artist ID to edit, for example 2");
-            int id = Integer.parseInt(scanner.nextLine());*/
+        /*int id = Integer.parseInt(scanner.nextLine());*/
         //
         int id = InputHelpers.readPositiveNumber("Enter artist ID to edit:");
         //
@@ -73,112 +71,78 @@ public class ArtistCRUD {
             return;
         }
         //
-            /*IO.println("New name, for example 'Adele' (Enter keeps '" + artist.getName() + "'):");
-            String name = scanner.nextLine().trim();
+            /*String name = scanner.nextLine().trim();
             if (!name.isEmpty()) artist.setName(name);*/
         //
-        /*IO.println("New name (leave blank to keep '" + artist.getName() + "'):");
-        String name = scanner.nextLine().trim();
-        if (!name.isEmpty()) {
-            artist.setName(name);
-        }*/
+        String name = InputHelpers.readOptionalText("New name (leave blank to keep '" + artist.getName() + "'):");
+        if (name != null) artist.setName(name);
         //
-        artist.setName(InputHelpers.readRequiredText("New name (leave blank to keep '" + artist.getName() + "'):"));
-        //
-            /*IO.println("New type, for example 'solo' (Enter keeps '" + artist.getType() + "'):");
-            String type = scanner.nextLine().trim();
-            if (type.equals("solo") || type.equals("band")) {                artist.setType(type);            }
-            else {                IO.println("Please enter valid Artist type, 'solo' or 'band'");            }*/
-        //
-        /*IO.println("New type ('solo' or 'band'; leave blank to keep '" + artist.getType() + "'):");
-        String type = scanner.nextLine().trim().toLowerCase();
+        /*String type = scanner.nextLine().trim().toLowerCase();
         if (!type.isEmpty()) {
-            if (!type.equals("solo") && !type.equals("band")) {
-                IO.println("Invalid artist type; update cancelled.");
-                return;
-            }
+            if (!type.equals("solo") && !type.equals("band")) {                return;            }
             artist.setType(type);
         }*/
         //
-        artist.setType(InputHelpers.readArtistType());
+        String type = InputHelpers.readOptionalText("New type, 'solo' or 'band' (leave blank to keep '" + artist.getType() + "'):");
+        if (type != null) {
+            type = type.toLowerCase();
+            if (!type.equals("solo") && !type.equals("band")) {
+                IO.println("Invalid type; update cancelled.");
+                return;
+            }
+            artist.setType(type);
+        }
         //
-            /*IO.println("Enter new formation year, for example 2000");
-            int year = Integer.parseInt(scanner.nextLine());
+            /* int year = Integer.parseInt(scanner.nextLine());
             artist.setFormationYear(year);*/
         //
-        /*IO.println("New formation year (leave blank to keep " + artist.getFormationYear() + "):");
-        String formationInput = scanner.nextLine().trim();*/
-        //
-        String formationInput = InputHelpers.readRequiredText("New formation year (leave blank to keep " + artist.getFormationYear() + "):");
-        //
-        if (!formationInput.isBlank()) {
+        /*String formationInput = scanner.nextLine().trim();
+        if (!formationInput.isEmpty()) {
             try {
                 int formationYear = Integer.parseInt(formationInput);
-                if (formationYear <= 0) {
+                if (formationYear <= 0) {                    return;                }
+                artist.setFormationYear(formationYear);
+            } catch (NumberFormatException e) {                return;            }
+        }*/
+        //
+        String formed = InputHelpers.readOptionalText("New formation year (leave blank to keep " + artist.getFormationYear() + "):");
+        if (formed != null) {
+            try {
+                int y = Integer.parseInt(formed);
+                if (y <= 0) {
                     IO.println("Formation year must be positive; update cancelled.");
                     return;
                 }
-                artist.setFormationYear(formationYear);
+                artist.setFormationYear(y);
             } catch (NumberFormatException e) {
                 IO.println("Invalid formation year; update cancelled.");
                 return;
             }
         }
         //
-        /*if (!formationInput.isEmpty()) {
-            try {
-                int formationYear = Integer.parseInt(formationInput);
-                if (formationYear <= 0) {
-                    IO.println("Formation year must be positive; update cancelled.");
-                    return;
-                }
-                artist.setFormationYear(formationYear);
-            } catch (NumberFormatException e) {
-                IO.println("Invalid formation year; update cancelled.");
-                return;
-            }
-        }*/
-        //
-            /*IO.println("New dissolution year or NULL:");
-            int year2 = Integer.parseInt(scanner.nextLine().trim());
+            /*int year2 = Integer.parseInt(scanner.nextLine().trim());
             artist.setDissolutionYear(year2);*/
         //
-        /*IO.println("New dissolution year (leave blank to keep " + artist.getDissolutionYear() + ", or enter 'null' to clear it):");
-        String dissolutionInput = scanner.nextLine().trim();*/
-        //
-        String dissolutionInput = InputHelpers.readOptionalText("New dissolution year (leave blank to keep " + artist.getDissolutionYear() + ", or enter 'null' to clear it):");
-        //
-        /*if (dissolutionInput.equalsIgnoreCase("null")) {            artist.setDissolutionYear(null);
+        /*String dissolutionInput = scanner.nextLine().trim();
+        if (dissolutionInput.equalsIgnoreCase("null")) {            artist.setDissolutionYear(null);
         } else if (!dissolutionInput.isEmpty()) {
             try {
                 int dissolutionYear = Integer.parseInt(dissolutionInput);
-                if (dissolutionYear < artist.getFormationYear()) {
-                    IO.println("Dissolution year cannot be earlier than formation year.");
-                    return;
-                }
+                if (dissolutionYear < artist.getFormationYear()) {                    return;                }
                 artist.setDissolutionYear(dissolutionYear);
-            } catch (NumberFormatException e) {
-                IO.println("Invalid dissolution year; update cancelled.");
-                return;
-            }
+            } catch (NumberFormatException e) {                return;            }
         }*/
         //
-        if (dissolutionInput == null || dissolutionInput.isBlank()) {
-            artist.setDissolutionYear(null);
-        } else if (dissolutionInput.equalsIgnoreCase("null")) {
-            artist.setDissolutionYear(null);
-        } else {
-            try {
-                int dissolutionYear = Integer.parseInt(dissolutionInput);
-                if (dissolutionYear < artist.getFormationYear()) {
-                    IO.println("Dissolution year cannot be earlier than formation year.");
+        String dissolved = InputHelpers.readOptionalText("New dissolution year (leave blank to keep " + artist.getDissolutionYear() + ", or enter 'null' to clear it):");
+        if (dissolved != null) {
+            if (dissolved.equalsIgnoreCase("null")) artist.setDissolutionYear(null);
+            else {
+                try {
+                    artist.setDissolutionYear(Integer.parseInt(dissolved));
+                } catch (NumberFormatException e) {
+                    IO.println("Invalid dissolution year; update cancelled.");
                     return;
                 }
-                artist.setDissolutionYear(dissolutionYear);
-            } catch (NumberFormatException e) {
-                IO.println("Invalid dissolution year; update cancelled.");
-                e.printStackTrace();
-                return;
             }
         }
         //
@@ -187,77 +151,64 @@ public class ArtistCRUD {
             return;
         }
         //
-            /*IO.println("New official site, for example 'https://www.adele.com' (Enter keeps '" + artist.getOfficialSite() + "'):");
-            String site = scanner.nextLine().trim();
+            /*String site = scanner.nextLine().trim();
             if (!site.isEmpty()) artist.setOfficialSite(site);*/
         //
-        /*IO.println("New official website (leave blank to keep the current value):");
-        String site = scanner.nextLine().trim();
-        if (!site.isEmpty()) {
-            artist.setOfficialSite(site);
-        }*/
-        //
-        artist.setOfficialSite(InputHelpers.readOptionalText("New official website (leave blank to keep the current value):"));
+        String site = InputHelpers.readOptionalText("New official website (leave blank to keep it, or enter 'null' to remove it):");
+        if (site != null) artist.setOfficialSite(site.equalsIgnoreCase("null") ? null : site);
         //
         //artistDao.updateArtist(id, artist);
         //IO.println(artistDao.updateArtist(id, artist) ? "Edited (albums too)." : "No artist with ID " + id);
         //
-        boolean updated = artistDao.updateArtist(id, artist);
-        IO.println(updated ? "Artist updated." : "Artist was not updated.");
+        /*boolean updated = artistDao.updateArtist(id, artist);
+        IO.println(updated ? "Artist updated." : "Artist was not updated.");*/
+        //
+        IO.println(artistDao.updateArtist(id, artist) ? "Artist updated." : "Artist was not updated.");
     }
 
     public static void showArtistById(/*int id*/) {
         //
-        /*IO.println("Enter Artist ID, for example 6");
-        int id = Integer.parseInt(scanner.nextLine());*/
+        //int id = Integer.parseInt(scanner.nextLine());
+        //int id = InputHelpers.readPositiveNumber("Enter artist ID:");
         //
-        int id = InputHelpers.readPositiveNumber("Enter artist ID:");
+        /*Artist found = artistDao.getArtistById(id);
+        IO.println(found);*/
         //
-        IO.println("\nArtist by ID:");
-        Artist found = artistDao.getArtistById(id);
-        IO.println(found);
+        Artist found = artistDao.getArtistById(InputHelpers.readPositiveNumber("Enter artist ID:"));
+        IO.println(found != null ? found : "No artist with ID.");
     }
 
     public static void showAllArtists() {
-        IO.println("All artists:");
-        List<Artist> allArtists = artistDao.getAllArtists();
-        for (Artist artist : allArtists) {
-            IO.println(artist);
-        }
+        /*List<Artist> allArtists = artistDao.getAllArtists();
+         *//*for (Artist artist : allArtists) {            IO.println(artist);        }*//*
+        //
+        allArtists.forEach(IO::println);*/
+        //
+        artistDao.getAllArtists().forEach(IO::println);
     }
 
     public static void addArtist() {
         Artist artist = new Artist();
         //
-            /*IO.println("Enter name, for example 'Adele':");
-            String name = scanner.nextLine().trim();
+            /*String name = scanner.nextLine().trim();
             if (!name.isEmpty()) artist.setName(name);*/
         //
         artist.setName(InputHelpers.readRequiredText("Enter artist name:"));
         //
-            /*IO.println("Enter type, 'solo' or 'band':");
-            String type = scanner.nextLine().trim();
+            /*String type = scanner.nextLine().trim();
             if (!type.isEmpty()) artist.setType(type);*/
         //
         artist.setType(InputHelpers.readArtistType());
         //
-            /*IO.println("Enter formation year, for example '2006':");
-            int year1 = Integer.parseInt(scanner.nextLine().trim());
-            if (year1 > 1930) artist.setFormationYear(year1);
-            else IO.println("Invalid formation year");*/
+            /*int year1 = Integer.parseInt(scanner.nextLine().trim());
+            if (year1 > 0) artist.setFormationYear(year1);            else IO.println("Invalid formation year");*/
         //
         artist.setFormationYear(InputHelpers.readPositiveNumber("Enter formation year:"));
         //
-            /*IO.println("Enter dissolution year (Enter keeps 'null'):");
-            int year2 = Integer.parseInt(scanner.nextLine().trim());
-            if (year2 > 1930*//* && year2 > year1*//*) artist.setDissolutionYear(year2);
-            else IO.println("Invalid dissolution year");*/
-        //
-        IO.println("Enter dissolution year, or leave blank if the artist is still active:");
+            /*int year2 = Integer.parseInt(scanner.nextLine().trim());
+            if (year2 > 0) artist.setDissolutionYear(year2);            else IO.println("Invalid dissolution year");*/
         //
         //String dissolutionInput = scanner.nextLine().trim();
-        String dissolutionInput = InputHelpers.readOptionalText("Enter dissolution year, or enter 'null' to clear it:");
-        //
         /*if (dissolutionInput.isEmpty()) {            artist.setDissolutionYear(null);
         } else {
             try {
@@ -273,34 +224,36 @@ public class ArtistCRUD {
             }
         }*/
         //
-        if (dissolutionInput == null || dissolutionInput.isBlank()) {
-            artist.setDissolutionYear(null);
-        } else if (dissolutionInput.equalsIgnoreCase("null")) {
+        String dissolutionInput = InputHelpers.readOptionalText("Enter dissolution year, or enter 'null' if the artist is still active:");
+        if (dissolutionInput == null || dissolutionInput.isBlank() || dissolutionInput.equalsIgnoreCase("null")) {
             artist.setDissolutionYear(null);
         } else {
+            //
+            int dissolutionYear;
             try {
-                int dissolutionYear = Integer.parseInt(dissolutionInput);
-                if (dissolutionYear < artist.getFormationYear()) {
-                    IO.println("Dissolution year cannot be earlier than formation year.");
-                    return;
-                }
-                artist.setDissolutionYear(dissolutionYear);
+                dissolutionYear = Integer.parseInt(dissolutionInput);
             } catch (NumberFormatException e) {
                 IO.println("Invalid dissolution year; artist was not added.");
-                // e.printStackTrace();
                 return;
             }
+            //
+            if (dissolutionYear < artist.getFormationYear()) {
+                IO.println("Dissolution year cannot be earlier than formation year.");
+                return;
+            }
+            artist.setDissolutionYear(dissolutionYear);
         }
         //
-            /*IO.println("Enter official site, for example 'https://www.adele.com':");
-            String site = scanner.nextLine().trim();
+            /*String site = scanner.nextLine().trim();
             if (!site.isEmpty()) artist.setOfficialSite(site);*/
         //
         artist.setOfficialSite(InputHelpers.readOptionalText("Enter official website, or leave blank if there is none:"));
         //
         //artistDao.insertArtist(artist);
         //
-        boolean inserted = artistDao.insertArtist(artist);
-        IO.println(inserted ? "Artist added." : "Artist could not be added.");
+        /*boolean inserted = artistDao.insertArtist(artist);
+        IO.println(inserted ? "Artist added." : "Artist could not be added.");*/
+        //
+        IO.println(artistDao.insertArtist(artist) ? "Artist added." : "Artist could not be added.");
     }
 }

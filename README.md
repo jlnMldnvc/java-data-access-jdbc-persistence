@@ -30,6 +30,8 @@ Main classes:
 - DAO classes: `ArtistDao`, `AlbumDao`, with shared code in `DaoHelpers`
 - `RowMapper<T>`: a functional interface that maps one `ResultSet` row to an object of type `T`
 - Service: `DiscographyService`
+- Console classes: `Main` (menu), `ArtistCRUD` and `AlbumCRUD` (one method for each menu action), `InputHelpers` (reads and checks what the user types)
+- Console classes: `ArtistCRUD` and `AlbumCRUD` (the menu actions) and `InputHelpers` (reads and checks the user's input)
 - Utility: `DatabaseUtil` (creates the JDBC connection)
 
 ## Origin
@@ -58,7 +60,7 @@ The earlier, simpler versions of the code are kept as comments on purpose (for e
 - Maven
 - IntelliJ IDEA (or another Java IDE)
 
-`Main.java` uses a top-level `void main()` method without a class declaration. This is why Java 25 is required.
+`Main.java` uses the module import `import module java.base;`, which needs Java 25.
 
 ## Project Structure
 
@@ -71,7 +73,13 @@ java-data-access-jpa-perzistencija/
     └── main/
         ├── java/
         │   └── my/
+        │       ├── AlbumCRUD.java
+        │       ├── ArtistCRUD.java
+        │       ├── InputHelpers.java
         │       ├── Main.java
+        │       ├── AlbumCRUD.java
+        │       ├── ArtistCRUD.java
+        │       ├── InputHelpers.java
         │       ├── dao/
         │       │   ├── AlbumDao.java
         │       │   ├── ArtistDao.java
@@ -115,11 +123,11 @@ private static final String DB_NAME = "java-data-access-jpa-perzistencija";
 private static final String URL =
         "jdbc:mysql://localhost:3306/" + DB_NAME
                 + "?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true";
-private static final String USER = "...";      //  local MySQL user
-private static final String PASSWORD = "...";  //  local MySQL password
+private static final String USER = "...";      // your local MySQL user
+private static final String PASSWORD = "...";  // your local MySQL password
 ```
 
-The database name must be the same in the script and in `DatabaseUtil.java`. Do not commit real password to the repository.
+The database name must be the same in the script and in `DatabaseUtil.java`. Do not commit your real password to the repository.
 
 ## Running the Project
 
@@ -132,7 +140,7 @@ The database name must be the same in the script and in `DatabaseUtil.java`. Do 
 
 | Option | Action |
 |---|---|
-| 1 | Add a new artist (adds a fixed example artist, Miley Cyrus) |
+| 1 | Add a new artist (asks for name, type, years and official site) |
 | 2 | Show all artists |
 | 3 | Show an artist by ID |
 | 4 | Delete an artist (the albums of the artist are deleted too) |
@@ -145,7 +153,7 @@ The database name must be the same in the script and in `DatabaseUtil.java`. Do 
 | 11 | Show the albums of a publisher with their artists |
 | 12 | Exit |
 
-The program asks for the ID, type, year or publisher when it needs it.
+The program asks for the ID, type, year or publisher when it needs it. While editing an artist, leave a value blank to keep the old one. For the dissolution year and the website, enter `null` to remove the value.
 
 ## Usage Examples
 
@@ -227,8 +235,9 @@ AlbumWithArtist  {
 - This is an educational project for learning JDBC. It does not use Hibernate, JPA or any other ORM.
 - The discography is built with two queries (`getArtistById` and `getAlbumsByArtistId`) and combined in Java. The publisher query uses one `JOIN`.
 - SQL parameters are always passed with `PreparedStatement`, never joined into the SQL text.
+- User input is read and checked in `InputHelpers`. If the input is not valid, the program asks again.
 - Every DAO call opens its own database connection. This keeps the code simple, but it is not meant for a real application.
-- Database errors are printed to the console and the program continues. A real application would handle them in a better way.
+- Inserts, updates and deletes throw a `RuntimeException` when the database call fails. The menu in `Main` catches it and prints a short message, so the program keeps running. Read queries print the error to the console and return an empty list. A real application would handle all errors in the same way.
 
 ## License
 

@@ -30,6 +30,8 @@ Glavne klase:
 - DAO klase: `ArtistDao`, `AlbumDao`, sa zajedničkim kodom u `DaoHelpers`
 - `RowMapper<T>`: funkcionalni interfejs koji jedan red iz `ResultSet`-a mapira u objekat tipa `T`
 - Servis: `DiscographyService`
+- Konzolne klase: `Main` (meni), `ArtistCRUD` i `AlbumCRUD` (po jedna metoda za svaku opciju menija), `InputHelpers` (čita i proverava unos korisnika)
+- Konzolne klase: `ArtistCRUD` i `AlbumCRUD` (akcije iz menija) i `InputHelpers` (čita i proverava unos korisnika)
 - Pomoćna klasa: `DatabaseUtil` (pravi JDBC konekciju)
 
 ## Poreklo
@@ -58,7 +60,7 @@ Ranije, jednostavnije verzije koda namerno su ostavljene pod komentarom (na prim
 - Maven
 - IntelliJ IDEA (ili drugi Java IDE)
 
-`Main.java` koristi `void main()` metodu na vrhu fajla, bez deklaracije klase. Zato je potrebna Java 25.
+`Main.java` koristi uvoz modula `import module java.base;`, što zahteva Javu 25.
 
 ## Struktura projekta
 
@@ -71,7 +73,13 @@ java-data-access-jpa-perzistencija/
     └── main/
         ├── java/
         │   └── my/
+        │       ├── AlbumCRUD.java
+        │       ├── ArtistCRUD.java
+        │       ├── InputHelpers.java
         │       ├── Main.java
+        │       ├── AlbumCRUD.java
+        │       ├── ArtistCRUD.java
+        │       ├── InputHelpers.java
         │       ├── dao/
         │       │   ├── AlbumDao.java
         │       │   ├── ArtistDao.java
@@ -115,11 +123,11 @@ private static final String DB_NAME = "java-data-access-jpa-perzistencija";
 private static final String URL =
         "jdbc:mysql://localhost:3306/" + DB_NAME
                 + "?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true";
-private static final String USER = "...";      // lokalni MySQL korisnik
-private static final String PASSWORD = "...";  // lokalna MySQL lozinka
+private static final String USER = "...";      // tvoj lokalni MySQL korisnik
+private static final String PASSWORD = "...";  // tvoja lokalna MySQL lozinka
 ```
 
-Ime baze mora biti isto u skripti i u `DatabaseUtil.java`. Ne objavljivati stvarnu lozinku u repozitorijumu.
+Ime baze mora biti isto u skripti i u `DatabaseUtil.java`. Ne objavljuj stvarnu lozinku u repozitorijumu.
 
 ## Pokretanje projekta
 
@@ -132,7 +140,7 @@ Ime baze mora biti isto u skripti i u `DatabaseUtil.java`. Ne objavljivati stvar
 
 | Opcija | Akcija |
 |---|---|
-| 1 | Dodaj novog izvođača (dodaje unapred zadatog izvođača, Miley Cyrus) |
+| 1 | Dodaj novog izvođača (traži ime, tip, godine i zvanični sajt) |
 | 2 | Prikaži sve izvođače |
 | 3 | Prikaži izvođača po ID-u |
 | 4 | Obriši izvođača (brišu se i njegovi albumi) |
@@ -145,7 +153,7 @@ Ime baze mora biti isto u skripti i u `DatabaseUtil.java`. Ne objavljivati stvar
 | 11 | Prikaži albume izdavačke kuće zajedno sa izvođačima |
 | 12 | Izlaz |
 
-Program traži ID, tip, godinu ili izdavača kada mu zatreba.
+Program traži ID, tip, godinu ili izdavača kada mu zatreba. Pri izmeni izvođača ostavi vrednost praznom da zadržiš staru. Za godinu raspada i sajt unesi `null` da obrišeš vrednost.
 
 ## Primeri korišćenja
 
@@ -227,8 +235,9 @@ AlbumWithArtist  {
 - Ovo je edukativni projekat za učenje JDBC-a. Ne koristi Hibernate, JPA ni bilo koji drugi ORM.
 - Diskografija se gradi sa dva upita (`getArtistById` i `getAlbumsByArtistId`) i spaja u Javi. Upit po izdavačkoj kući koristi jedan `JOIN`.
 - SQL parametri se uvek prosleđuju preko `PreparedStatement`-a, nikada se ne nadovezuju na tekst upita.
+- Unos korisnika se čita i proverava u `InputHelpers`. Ako unos nije ispravan, program ponovo traži unos.
 - Svaki poziv DAO klase otvara sopstvenu konekciju ka bazi. To drži kod jednostavnim, ali nije namenjeno pravoj aplikaciji.
-- Greške baze se ispisuju u konzoli i program nastavlja da radi. Prava aplikacija bi ih obrađivala na bolji način.
+- Unos, izmena i brisanje bacaju `RuntimeException` kada poziv baze ne uspe. Meni u `Main` ga hvata i ispisuje kratku poruku, pa program nastavlja da radi. Upiti za čitanje ispisuju grešku u konzoli i vraćaju praznu listu. Prava aplikacija bi sve greške obrađivala na isti način.
 
 ## Licenca
 

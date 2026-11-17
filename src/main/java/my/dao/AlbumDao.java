@@ -19,7 +19,8 @@ public class AlbumDao {
             DaoHelpers.setAlbumFields(album, statement);
             statement.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            //e.printStackTrace();
+            throw new RuntimeException("Failed to insert album " + album, e);
         }
     }
 
@@ -34,7 +35,8 @@ public class AlbumDao {
             statement.setInt(5, id);
             statement.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            //e.printStackTrace();
+            throw new RuntimeException("Failed to update album with ID " + id, e);
         }
     }
 
@@ -47,7 +49,8 @@ public class AlbumDao {
             statement.setInt(1, id);
             statement.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            //e.printStackTrace();
+            throw new RuntimeException("Failed to delete album with ID " + id, e);
         }
     }
 
@@ -69,6 +72,7 @@ public class AlbumDao {
             //
             return albums.get(0);
             //return albums.getFirst();
+            //
         } else {
             return null;
         }
@@ -82,11 +86,7 @@ public class AlbumDao {
                 FROM album
                 WHERE artist_id = ?""";
         /*List<Album> albums = DaoHelpers.executeQuery(sql, DaoHelpers::mapAlbum, artistId);
-        if (!albums.isEmpty()) {
-            return albums;
-        } else {
-            return null;
-        }*/
+        if (!albums.isEmpty()) {            return albums;        } else {            return null;        }*/
         return DaoHelpers.executeQuery(sql, DaoHelpers::mapAlbum, artistId);
     }
 

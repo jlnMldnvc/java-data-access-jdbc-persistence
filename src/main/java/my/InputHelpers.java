@@ -3,17 +3,15 @@ package my;
 import java.util.Scanner;
 
 public class InputHelpers {
-    public static Scanner scanner = new Scanner(System.in);
+    private static final Scanner scanner = new Scanner(System.in);
 
     public static String readRequiredText(String prompt) {
         while (true) {
             IO.println(prompt);
             String value = scanner.nextLine().trim();
-
             if (!value.isEmpty()) {
                 return value;
             }
-
             IO.println("This value is required.");
         }
     }
@@ -37,7 +35,6 @@ public class InputHelpers {
                 //e.printStackTrace();
                 // ignore
             }
-
             IO.println("Enter a valid positive number.");
         }
     }
@@ -46,11 +43,9 @@ public class InputHelpers {
         while (true) {
             IO.println("Enter artist type ('solo' or 'band'):");
             String type = scanner.nextLine().trim().toLowerCase();
-
             if (type.equals("solo") || type.equals("band")) {
                 return type;
             }
-
             IO.println("Type must be 'solo' or 'band'.");
         }
     }

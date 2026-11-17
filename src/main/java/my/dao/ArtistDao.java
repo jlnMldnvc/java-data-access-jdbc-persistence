@@ -9,7 +9,7 @@ import java.sql.SQLException;
 import java.util.List;
 
 public class ArtistDao {
-    public boolean insertArtist(Artist artist) {
+    public /*void*/ boolean insertArtist(Artist artist) {
         String sql = """
                 INSERT INTO artist (name, type, formation_year, dissolution_year, official_site) 
                 VALUES (?, ?, ?, ?, ?)""";
@@ -20,7 +20,7 @@ public class ArtistDao {
             return statement.executeUpdate() > 0;
         } catch (SQLException e) {
             //e.printStackTrace();
-            throw new RuntimeException("Failed to insert artist.", e);
+            throw new RuntimeException("Failed to insert artist: " + artist, e);
         }
         //return false;
     }
@@ -37,14 +37,15 @@ public class ArtistDao {
             //statement.executeUpdate();
             return statement.executeUpdate() > 0;
         } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
+            //e.printStackTrace();
+            throw new RuntimeException("Failed to update artist with ID " + id, e);
+            //return false;
         }
     }
 
     public boolean deleteArtist(int id) {
         String sql = "DELETE FROM artist WHERE id = ?";
-        int executed = -1;
+        //int executed = -1;
         try (Connection connection = DatabaseUtil.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, id);
@@ -58,7 +59,6 @@ public class ArtistDao {
             //e.printStackTrace();
             throw new RuntimeException("Failed to delete artist with ID " + id, e);
         }
-        //IO.println("Delete failed.");
         //return false;
     }
 
@@ -73,21 +73,17 @@ public class ArtistDao {
 
     public Artist getArtistById(int id) {
         String sql = "SELECT * FROM artist WHERE id = ?";
+        //
         /*try (Connection connection = DatabaseUtil.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, id);
             try (ResultSet resultSet = statement.executeQuery()) {
-                if (resultSet.next()) {
-                    return DaoHelpers.mapResultSetToArtist(resultSet);
-                }
-            } catch (SQLException e) {
-                e.printStackTrace();
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
+                if (resultSet.next()) {                    return DaoHelpers.mapResultSetToArtist(resultSet);                }
+            } catch (SQLException e) {                e.printStackTrace();            }
+        } catch (SQLException e) {            e.printStackTrace();        }
         return null;*/
         //List<Artist> artists = executeArtistQuery(sql, id);
+        //
         List<Artist> artists = DaoHelpers.executeQuery(sql, DaoHelpers::mapArtist, id);
         if (!artists.isEmpty()) {
             return artists.get(0);
@@ -113,13 +109,8 @@ public class ArtistDao {
         try (Connection connection = DatabaseUtil.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql);
              ResultSet resultSet = statement.executeQuery()) {
-            while (resultSet.next()) {
-                Artist artist = mapResultSetToArtist(resultSet);
-                artists.add(artist);
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
+            while (resultSet.next()) {                artists.add(mapResultSetToArtist(resultSet));            }
+        } catch (SQLException e) {            e.printStackTrace();        }
         return artists;
     }*/
 

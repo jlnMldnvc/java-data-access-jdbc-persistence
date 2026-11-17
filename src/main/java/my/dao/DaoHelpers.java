@@ -39,11 +39,8 @@ public final class DaoHelpers {
         artist.setType(resultSet.getString("type"));
         artist.setFormationYear(resultSet.getInt("formation_year"));
         int dissolutionYear = resultSet.getInt("dissolution_year");
-        if (!resultSet.wasNull()) {
-            artist.setDissolutionYear(dissolutionYear);
-        } else {
-            artist.setDissolutionYear(null);
-        }
+        if (!resultSet.wasNull()) {            artist.setDissolutionYear(dissolutionYear);
+        } else {            artist.setDissolutionYear(null);        }
         artist.setOfficialSite(resultSet.getString("official_site"));
         return artist;
     }*/
@@ -92,17 +89,11 @@ public final class DaoHelpers {
         List<Artist> artists = new ArrayList<>();
         try (Connection connection = DatabaseUtil.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
-            for (int i = 0; i < params.length; i++) {
-                statement.setObject(i + 1, params[i]);
-            }
+            for (int i = 0; i < params.length; i++) {                statement.setObject(i + 1, params[i]);            }
             try (ResultSet resultSet = statement.executeQuery()) {
-                while (resultSet.next()) {
-                    artists.add(mapResultSetToArtist(resultSet));
-                }
+                while (resultSet.next()) {                    artists.add(mapResultSetToArtist(resultSet));                }
             }
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
+        } catch (SQLException e) {            e.printStackTrace();        }
         return artists;
     }*/
 
@@ -110,17 +101,11 @@ public final class DaoHelpers {
         List<Album> albums = new ArrayList<>();
         try (Connection connection = DatabaseUtil.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
-            for (int i = 0; i < params.length; i++) {
-                statement.setObject(i + 1, params[i]);
-            }
+            for (int i = 0; i < params.length; i++) {                statement.setObject(i + 1, params[i]);            }
             try (ResultSet resultSet = statement.executeQuery()) {
-                while (resultSet.next()) {
-                    albums.add(mapResultSetToAlbum(resultSet));
-                }
+                while (resultSet.next()) {                    albums.add(mapResultSetToAlbum(resultSet));                }
             }
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
+        } catch (SQLException e) {            e.printStackTrace();        }
         return albums;
     }*/
 
@@ -141,7 +126,8 @@ public final class DaoHelpers {
                 }
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            //e.printStackTrace();
+            throw new RuntimeException("Query failed: " + sql, e);
         }
         return list;
     }
