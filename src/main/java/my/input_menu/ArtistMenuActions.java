@@ -6,21 +6,12 @@ import my.model.Artist;
 import java.util.List;
 
 
-public class ArtistMenuActions {
+public record ArtistMenuActions(ArtistDao artistDao, InputHelpers inputHelpers) {
     //public static ArtistDao artistDao = new ArtistDao();
-//
-    private final ArtistDao artistDao;
-    private final InputHelpers inputHelpers;
-
-    public ArtistMenuActions(ArtistDao artistDao, InputHelpers inputHelpers) {
-        this.artistDao = artistDao;
-        this.inputHelpers = inputHelpers;
-    }
-    //
 
     public /*static*/ void filterArtistsByYear() {
         //int year = InputHelpers.readPositiveInt("Enter artist year to filter:");
-        int year = inputHelpers.readPositiveInt("Enter artist year to filter:");
+        int year = inputHelpers.readPositiveInt("Show artists formed after year:");
         //
         List<Artist> artists = artistDao.getArtistsFormedAfter(year);
         if (artists.isEmpty()) {
@@ -111,7 +102,7 @@ public class ArtistMenuActions {
     public /*static*/ void showArtistById(/*int id*/) {
         int id = inputHelpers.readPositiveInt("Enter artist ID:");
         Artist artist = artistDao.getArtistById(id);
-        System.out.println(artist != null ? artist : "No artist with ID.");
+        System.out.println(artist != null ? artist : "No artist with ID " + id);
     }
 
     public /*static*/ void showAllArtists() {
@@ -131,7 +122,7 @@ public class ArtistMenuActions {
         artist.setFormationYear(inputHelpers.readPositiveInt("Enter formation year:"));
 
         String dissolutionInput = inputHelpers.readOptionalText("Enter dissolution year, or enter 'null' if the artist is still active:");
-        if (dissolutionInput == null || dissolutionInput.isBlank() || dissolutionInput.equalsIgnoreCase("null")) {
+        if (dissolutionInput == null || dissolutionInput.equalsIgnoreCase("null")) {
             artist.setDissolutionYear(null);
         } else {
             //

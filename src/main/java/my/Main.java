@@ -21,9 +21,11 @@ public class Main {
     private final InputHelpers inputHelpers = new InputHelpers(scanner);
 
     private final ArtistMenuActions artistActions = new ArtistMenuActions(artistDao, inputHelpers);
-    private final AlbumMenuActions albumActions = new AlbumMenuActions(albumDao, inputHelpers);
+    //private final AlbumMenuActions albumActions = new AlbumMenuActions(albumDao, inputHelpers);
+    private final AlbumMenuActions albumActions = new AlbumMenuActions(albumDao, artistDao, inputHelpers);
 
     private final DiscographyService discographyService = new DiscographyService(artistDao, albumDao);
+
     //
     public static void main(String[] args) {
         new Main().run();
@@ -40,7 +42,7 @@ public class Main {
     private void run() {
         boolean running = true;
         while (running) {
-            System.out.println("""
+            /*System.out.println("""
                     1. Add new artist
                     2. Show all artists
                     3. Show artist by ID
@@ -52,12 +54,25 @@ public class Main {
                     9. Show albums by artist ID
                     10. Show discography by artist ID
                     11. Show albums by publisher
+                    12. Exit""");*/
+            System.out.println("""
+                    \n1. Add new artist
+                    2. Show all artists
+                    3. Show artist by ID
+                    4. Delete artist
+                    5. Edit artist
+                    7. Filter artists by type
+                    8. Filter artists by formation year
+                    9. Manage albums of an artist
+                    10. Show discography by artist ID
+                    11. Show albums by publisher
                     12. Exit""");
             try {
                 //int choice = InputHelpers.readPositiveInt("Choose option 1-12");
+                int choice = inputHelpers.readPositiveInt("Choose option 1-12");
 //
-                System.out.println("Choose option 1-12");
-                int choice = Integer.parseInt(scanner.nextLine());
+                /*System.out.println("Choose option 1-12");
+                int choice = Integer.parseInt(scanner.nextLine());*/
 //
                 switch (choice) {
                     //case 1 -> ArtistMenuActions.addArtist();
@@ -71,13 +86,16 @@ public class Main {
                     //case 5 -> ArtistMenuActions.editArtist();
                     case 5 -> artistActions.editArtist();
                     //case 6 -> AlbumMenuActions.showAllAlbums();
-                    case 6 -> albumActions.showAllAlbums();
+                    //case 6 -> albumActions.showAllAlbums();
                     //case 7 -> ArtistMenuActions.filterArtistsByType();
                     case 7 -> artistActions.filterArtistsByType();
                     //case 8 -> ArtistMenuActions.filterArtistsByYear();
                     case 8 -> artistActions.filterArtistsByYear();
+                    //
                     //case 9 -> AlbumMenuActions.showAlbumsByArtistId();
-                    case 9 -> albumActions.showAlbumsByArtistId();
+                    //case 9 -> albumActions.showAlbumsByArtistId();
+                    case 9 -> albumActions.manageAlbumsByArtist();
+                    //
                     case 10 -> showDiscographyByArtistId();
                     //case 11 -> AlbumMenuActions.showAlbumsByPublisher();
                     case 11 -> albumActions.showAlbumsByPublisher();

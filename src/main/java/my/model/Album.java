@@ -14,6 +14,10 @@ public class Album {
         this.id = id;
     }
 
+    public int getId() {
+        return id;
+    }
+
     public int getArtistId() {
         return artistId;
     }
