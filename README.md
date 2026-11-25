@@ -1,6 +1,6 @@
 # Artists and Albums: Java JDBC Project
 
-A console application for managing musical artists and their albums in a MySQL database. It uses plain JDBC, no ORM, a DAO layer, a small service layer, and classes that handle console menu actions.
+A console application for managing musical artists and their albums in a MySQL database. It uses plain JDBC without an ORM, a DAO layer, a small service layer, and `RowMapper` implementations for converting database rows into Java objects.
 
 Serbian version: [README-serbian.md](README-serbian.md)
 
@@ -12,22 +12,21 @@ Serbian version: [README-serbian.md](README-serbian.md)
 - [Project Structure](#project-structure)
 - [Prerequisites](#prerequisites)
 - [Database Setup](#database-setup)
-- [Credentials](#credentials)
+- [Connection Settings](#connection-settings)
 - [Running the Project](#running-the-project)
 - [Console Menu](#console-menu)
 - [Usage Examples](#usage-examples)
-- [Example Output](#example-output)
 - [Notes](#notes)
 - [License](#license)
 
 ## Project Overview
 
-The application uses two database tables:
+The application uses two tables:
 
 - `artist`
 - `album`
 
-An album belongs to one artist through `album.artist_id`. One artist can have many albums.
+Each album has an `artist_id` foreign key referencing an artist.
 
 Main components:
 
@@ -37,33 +36,33 @@ Main components:
 - Service: `DiscographyService`
 - Console actions: `ArtistMenuActions`, `AlbumMenuActions`, `InputHelpers`
 - Entry point: `Main`
-- Utility: `DatabaseUtil`
+- Connection utility: `DatabaseUtil`
 
 ## Features
 
 - Add, show, edit and delete artists
 - Show all artists or find an artist by ID
 - Filter artists by type or formation year
-- Show all albums or the albums of one artist
-- Manage the albums of a selected artist through a dedicated submenu
-- Add a new album for a selected artist
-- Edit an existing album for a selected artist
-- Delete an existing album for a selected artist
-- Show an artist's discography using separate JDBC queries
-- Show albums from a publisher together with their artists using an SQL `JOIN`
+- Manage albums belonging to a selected artist through a submenu
+- Add, show, edit and delete albums
+- Prevent editing or deleting an album that belongs to another artist
+- Check that an album's release year is not earlier than the artist's formation year
+- Show an artist's discography
+- Show albums of a publisher together with their artists using an SQL `JOIN`
+- Validate user input and repeat invalid prompts
 
 ## Technologies
 
 - Java 25
 - MySQL
-- JDBC/MySQL Connector/J
+- JDBC and MySQL Connector/J
 - Maven
 - IntelliJ IDEA or another Java IDE
 
 ## Project Structure
 
 ```text
-java-data-access-jpa-perzistencija/
+java-data-access-jdbc-persistence/
 ├── pom.xml
 ├── README.md
 ├── README-serbian.md
@@ -92,7 +91,8 @@ java-data-access-jpa-perzistencija/
         │           └── DatabaseUtil.java
         └── resources/
             ├── database.sql
-            └── db.properties
+            ├── db.properties
+            └── db.properties.example
 ```
 
 ## Prerequisites
@@ -100,67 +100,73 @@ java-data-access-jpa-perzistencija/
 - JDK 25
 - MySQL Server
 - Maven
-- MySQL Connector/J through `pom.xml`
+- MySQL Connector/J dependency in `pom.xml`
 
 ## Database Setup
 
-Run `src/main/resources/database.sql` before starting the application.
+Run:
 
-The script:
+```text
+src/main/resources/database.sql
+```
 
-- creates the `java-data-access-jpa-perzistencija` database
-- recreates the `artist` and `album` tables
-- inserts five sample artists
-- inserts five sample albums
-- adds `ON DELETE CASCADE`, so deleting an artist also deletes that artist's albums
+The script creates the database:
 
-The script deletes existing rows and tables and recreates them.
+```text
+java-data-access-jpa-perzistencija
+```
+
+It also recreates the `artist` and `album` tables and inserts sample data.
+
+Deleting an artist automatically deletes their albums through:
+
+```sql
+ON DELETE CASCADE
+```
 
 ### Artist table
 
-| Column | Type | Rule |
+| Column | Type | Required |
 |---|---|---|
-| `id` | `INT` | Primary key and auto-increment |
-| `name` | `VARCHAR(255)` | Required |
-| `type` | `VARCHAR(10)` | `solo` or `band` |
-| `formation_year` | `INT` | Required |
-| `dissolution_year` | `INT` | Can be `NULL` |
-| `official_site` | `VARCHAR(255)` | Can be `NULL` |
+| `id` | `INT` | Yes |
+| `name` | `VARCHAR(255)` | Yes |
+| `type` | `VARCHAR(10)` | Yes |
+| `formation_year` | `INT` | Yes |
+| `dissolution_year` | `INT` | No |
+| `official_site` | `VARCHAR(255)` | No |
 
 ### Album table
 
-| Column | Type | Rule |
+| Column | Type | Required |
 |---|---|---|
-| `id` | `INT` | Primary key and auto-increment |
-| `artist_id` | `INT` | Foreign key to `artist.id` |
-| `title` | `VARCHAR(255)` | Required |
-| `release_year` | `INT` | Required |
-| `publisher` | `VARCHAR(255)` | Required |
+| `id` | `INT` | Yes |
+| `artist_id` | `INT` | Yes |
+| `title` | `VARCHAR(255)` | Yes |
+| `release_year` | `INT` | Yes |
+| `publisher` | `VARCHAR(255)` | Yes |
 
-## Credentials
+## Connection Settings
 
-The database credentials are read in this order:
+Credentials are loaded in this order:
 
-1. `DB_USER` environment variable
-2. `DB_USER` value in `src/main/resources/db.properties`
-3. default username `root`
+1. `DB_USER` or `DB_PASSWORD` environment variables
+2. Values from `src/main/resources/db.properties`
+3. Default username `root`
 
-The password is read in this order:
-
-1. `DB_PASSWORD` environment variable
-2. `DB_PASSWORD` value in `src/main/resources/db.properties`
-3. empty password
-
-Example `db.properties`:
+Example local `db.properties`:
 
 ```properties
-DB_USER=root
-DB_PASSWORD=
+DB_USER=enter_your_username
+DB_PASSWORD=enter_your_password
 ```
 
-Do not commit real database passwords. A local credentials file is not a long-term solution for production credentials.
+This file is ignored by `.gitignore`:
 
-In IntelliJ IDEA, environment variables can be set with:
+```gitignore
+db.properties
+```
+
+In IntelliJ IDEA, environment variables can be set under:
 
 ```text
 Run → Edit Configurations → Environment variables
@@ -172,42 +178,60 @@ Example:
 DB_USER=root;DB_PASSWORD=my-password
 ```
 
+Do not add real database passwords to the repository.
+
 ## Running the Project
 
-1. Start MySQL.
+1. Start MySQL Server.
 2. Run `src/main/resources/database.sql`.
-3. Set credentials in environment variables or `db.properties`.
+3. Set `DB_USER` and `DB_PASSWORD`, or create a local `db.properties`.
 4. Run `my.Main` from IntelliJ IDEA.
 
 ## Console Menu
 
+### Main menu
+
 | Option | Action |
 |---|---|
-| 1 | Add an artist |
-| 2 | Show all artists |
-| 3 | Show an artist by ID |
-| 4 | Delete an artist |
-| 5 | Edit an artist |
-| 7 | Filter artists by type |
-| 8 | Filter artists by formation year |
-| 9 | Manage albums of a selected artist |
-| 10 | Show an artist's discography |
-| 11 | Show albums of a publisher |
-| 12 | Exit |
+| 1 | Manage artists |
+| 2 | Manage albums |
+| 3 | Show discography |
+| 4 | Exit |
 
-Option 9 opens a submenu:
+### Artist submenu
+
+| Option | Action |
+|---|---|
+| 1 | Add artist |
+| 2 | Show all artists |
+| 3 | Show artist by ID |
+| 4 | Edit artist |
+| 5 | Delete artist |
+| 6 | Filter artists by type |
+| 7 | Filter artists by formation year |
+| 8 | Back |
+
+### Album submenu
+
+| Option | Action |
+|---|---|
+| 1 | Choose an artist and manage their albums |
+| 2 | Show albums from a publisher |
+| 3 | Back |
+
+After choosing an artist, an album CRUD submenu is displayed:
 
 | Submenu option | Action |
 |---|---|
-| 1 | Show the selected artist's albums |
-| 2 | Add an album for the selected artist |
-| 3 | Edit an album for the selected artist |
-| 4 | Delete an album for the selected artist |
-| 5 | Back to the main menu |
+| 1 | Show the artist's albums |
+| 2 | Add album |
+| 3 | Edit album |
+| 4 | Delete album |
+| 5 | Back |
 
 ## Usage Examples
 
-### Get all artists
+### Show all artists
 
 ```java
 ArtistDao artistDao = new ArtistDao();
@@ -218,7 +242,7 @@ for (Artist artist : artists) {
 }
 ```
 
-### Get albums by artist ID
+### Show one artist's albums
 
 ```java
 AlbumDao albumDao = new AlbumDao();
@@ -229,7 +253,7 @@ for (Album album : albums) {
 }
 ```
 
-### Get an artist's discography
+### Show an artist's discography
 
 ```java
 DiscographyService service =
@@ -241,55 +265,16 @@ Discography discography =
 System.out.println(discography);
 ```
 
-### Get albums from a publisher with their artists
-
-```java
-List<AlbumWithArtist> results =
-        albumDao.getAlbumsWithArtistsByPublisher("EMI");
-
-for (AlbumWithArtist result : results) {
-    System.out.println(result);
-}
-```
-
-## Example Output
-
-Filter artists by type:
-
-```text
-Artist { id = 2, name = 'Adele', type = 'solo', formationYear = 2006, dissolutionYear = null, officialSite = 'https://www.adele.com' }
-Artist { id = 4, name = 'Sia', type = 'solo', formationYear = 1999, dissolutionYear = null, officialSite = 'https://www.sia.net' }
-```
-
-Artist discography:
-
-```text
-Discography {
-    artist = Artist { id = 1, name = 'Pink Floyd', type = 'band', formationYear = 1965, dissolutionYear = 2014, officialSite = 'https://www.pinkfloyd.com' }
-    albums =
-        Album { id = 1, artistId = 1, title = 'The Dark Side of the Moon', releaseYear = 1973, publisher = 'Harvest' }
-}
-```
-
-Albums from publisher `EMI`:
-
-```text
-AlbumWithArtist  {
-    artist = Artist { id = 5, name = 'Queen', type = 'band', formationYear = 1970, dissolutionYear = 2018, officialSite = 'https://www.queenonline.com' }
-    album =
-        Album { id = 5, artistId = 5, title = 'A Night at the Opera', releaseYear = 1975, publisher = 'EMI' }
-}
-```
-
 ## Notes
 
-- This is an educational JDBC project and does not use Hibernate or JPA.
-- SQL parameters are passed through `PreparedStatement`.
-- `DaoHelpers.executeQuery` maps each `ResultSet` row using a `RowMapper`.
+- This is an educational JDBC project and does not use Hibernate, JPA or another ORM.
+- SQL parameters are passed through `PreparedStatement`, never concatenated into SQL text.
+- `DaoHelpers.executeQuery` maps each `ResultSet` row using `RowMapper`.
 - The discography is built from two DAO queries and combined in Java.
-- Album edit and delete operations verify that the selected album belongs to the selected artist.
-- DAO exceptions are converted to `RuntimeException` values and handled by the console menu.
-- Database credentials should not be committed as real passwords.
+- Album editing and deletion verify that the album belongs to the selected artist.
+- Album insert and edit operations verify that the release year is not earlier than the artist's formation year.
+- DAO exceptions are converted to `RuntimeException` and handled by the console menu.
+- Real passwords should not be committed to the repository.
 
 ## License
 

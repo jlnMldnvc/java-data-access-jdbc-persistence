@@ -7,10 +7,12 @@ public record Discography(Artist artist, List<Album> albums) {
 
     @Override
     public String toString() {
-        String albumLines = albums.stream()
-                .map(a -> "        " + a)
-                .collect(Collectors.joining("\n"));
+        String albumLines = albums
+                .stream()
+                .map(a -> "\t\t" + a)
+                .collect(Collectors
+                        .joining("\n"));
 
-        return "Discography {\n    artist = " + artist + "\n    albums =\n" + albumLines + "\n}";
+        return "Discography {\n\tartist = " + artist + "\n\talbums =\n" + albumLines + "\n}";
     }
 }

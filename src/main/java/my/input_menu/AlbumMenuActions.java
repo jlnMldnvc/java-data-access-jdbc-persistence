@@ -11,36 +11,6 @@ import java.util.List;
 
 public record AlbumMenuActions(AlbumDao albumDao, ArtistDao artistDao, InputHelpers inputHelpers) {
 
-    //public static AlbumDao albumDao = new AlbumDao();
-
-    /*public AlbumMenuActions(AlbumDao albumDao, InputHelpers inputHelpers) {
-        this.albumDao = albumDao;
-        this.inputHelpers = inputHelpers;
-    }*/
-
-    //
-
-    /*public void showAllAlbums() {
-        List<Album> albums = albumDao.getAllAlbums();
-        if (albums.isEmpty()) {
-            System.out.println("No albums found.");
-            return;
-        }
-        albums.forEach(System.out::println);
-    }*/
-
-    /*public void showAlbumsByArtistId() {
-        int id = inputHelpers.readPositiveInt("Enter artist ID:");
-        List<Album> albums = albumDao.getAlbumsByArtistId(id);
-        if (albums.isEmpty()) {
-            System.out.println("No albums found for ID '" + id + "'.");
-            return;
-        }
-        albums.forEach(System.out::println);
-    }*/
-
-    //
-
     public void showAlbumsByPublisher() {
         String publisher = inputHelpers.readRequiredText("Enter publisher:");
         List<AlbumWithArtist> results = albumDao.getAlbumsWithArtistsByPublisher(publisher);
@@ -51,28 +21,47 @@ public record AlbumMenuActions(AlbumDao albumDao, ArtistDao artistDao, InputHelp
         results.forEach(System.out::println);
     }
 
-    /// ///////////////////////////
+    //
+    public void manageAlbums() {
+
+        boolean managing = true;
+        while (managing) {
+            System.out.println("""
+                
+                1. Choose artist and manage their albums
+                2. Show albums by publisher
+                3. Back
+                """);
+
+            int choice = inputHelpers.readPositiveInt("Choose option 1-3:");
+
+            switch (choice) {
+                case 1 -> manageAlbumsByArtist();
+                case 2 -> showAlbumsByPublisher();
+                case 3 -> managing = false;
+                default -> System.out.println("Invalid option, choose 1-3.");
+            }
+        }
+    }
+    //
 
     public void manageAlbumsByArtist() {
         int artistId = inputHelpers.readPositiveInt("Enter artist ID:");
         Artist artist = artistDao.getArtistById(artistId);
-
         if (artist == null) {
             System.out.println("No artist found with ID " + artistId + ".");
             return;
         }
 
         boolean managing = true;
-
         while (managing) {
             System.out.printf("""
-                    Albums of %s (ID %d)
+                    %nAlbums of %s (ID %d):%n                    
                     1. Show all albums
                     2. Add new album
                     3. Edit album
                     4. Delete album
-                    5. Back to main menu
-                    %n""", artist.getName(), artistId);
+                    5. Back to main menu%n%n""", artist.getName(), artistId);
 
             int choice = inputHelpers.readPositiveInt("Choose option 1-5:");
 
@@ -101,63 +90,40 @@ public record AlbumMenuActions(AlbumDao albumDao, ArtistDao artistDao, InputHelp
         album.setArtistId(artistId);
         album.setTitle(inputHelpers.readRequiredText("Enter album title:"));
         album.setReleaseYear(inputHelpers.readPositiveInt("Enter release year:"));
-        album.setPublisher(inputHelpers.readRequiredText("Enter publisher:"));
-        if (albumDao.insertAlbum(album)) {
-            System.out.println("Album added.");
-        } else {
-            System.out.println("Album was not added.");
+        //
+        if (album.getReleaseYear() < artistDao.getArtistById(artistId).getFormationYear()) {
+            System.out.println("Album release year cannot be earlier than artist formation year.");
+            return;
         }
+        //
+        album.setPublisher(inputHelpers.readRequiredText("Enter publisher:"));
+        System.out.println(albumDao.insertAlbum(album) ? "Album added." : "Album was not added.");
     }
 
     private void editAlbum(int artistId) {
         showAlbumsForArtist(artistId);
 
-        /*List<Album> albums = albumDao.getAlbumsByArtistId(artistId);
-        if (albums.isEmpty()) {
-            return;
-        }*/
-
         int albumId = inputHelpers.readPositiveInt("Enter the album ID to edit:");
-        Album album = albumDao.getAlbumById(albumId);
-
-        /*if (album == null || album.getArtistId() != artistId) {
-            System.out.println("Album not found for this artist.");
-            return;
-        }*/
-//
+        //
+        Album album = findAlbumForArtist(artistId, albumId);
         if (album == null) {
-            System.out.println("Album not found.");
             return;
         }
-        if (album.getArtistId() != artistId) {
-            System.out.println("The album does not belong to this artist.");
-            return;
-        }
-//
+        //
         String title = inputHelpers.readOptionalText("New title (leave blank to keep '" + album.getTitle() + "'):");
         if (title != null) {
             album.setTitle(title);
         }
 
-        /*String yearText = inputHelpers.readOptionalText("New release year (leave blank to keep " + album.getReleaseYear() + "):");
-        if (yearText != null) {
-            try {
-                int year = Integer.parseInt(yearText);
-                if (year <= 0) {
-                    System.out.println("Release year must be positive. Update cancelled.");
-                    return;
-                }
-                album.setReleaseYear(year);
-            } catch (NumberFormatException e) {
-                System.out.println("Invalid release year. Update cancelled.");
-                return;
-            }
-        }*/
-
-        //
         Integer year = inputHelpers.readOptionalPositiveInt("New release year (leave blank to keep " + album.getReleaseYear() + "):");
         if (year != null) {
             album.setReleaseYear(year);
+        }
+
+        //
+        if (album.getReleaseYear() < artistDao.getArtistById(artistId).getFormationYear()) {
+            System.out.println("Album release year cannot be earlier than artist formation year.");
+            return;
         }
         //
 
@@ -166,43 +132,34 @@ public record AlbumMenuActions(AlbumDao albumDao, ArtistDao artistDao, InputHelp
             album.setPublisher(publisher);
         }
 
-        if (albumDao.updateAlbum(albumId, album)) {
-            System.out.println("Album updated.");
-        } else {
-            System.out.println("Album was not updated.");
-        }
+        System.out.println(albumDao.updateAlbum(albumId, album) ? "Album updated." : "Album was not updated.");
     }
 
     private void deleteAlbum(int artistId) {
         showAlbumsForArtist(artistId);
 
-        /*List<Album> albums = albumDao.getAlbumsByArtistId(artistId);
-        if (albums.isEmpty()) {
-            return;
-        }*/
-
         int albumId = inputHelpers.readPositiveInt("Enter the album ID to delete:");
-        Album album = albumDao.getAlbumById(albumId);
-
-        /*if (album == null || album.getArtistId() != artistId) {
-            System.out.println("Album not found for this artist.");
+        //
+        Album album = findAlbumForArtist(artistId, albumId);
+        if (album == null) {
             return;
-        }*/
-//
+        }
+        //
+        System.out.println(albumDao.deleteAlbum(albumId) ? "Album deleted." : "Album was not deleted.");
+    }
+
+    //
+
+    private Album findAlbumForArtist(int artistId, int albumId) {
+        Album album = albumDao.getAlbumById(albumId);
         if (album == null) {
             System.out.println("Album not found.");
-            return;
+            return null;
         }
         if (album.getArtistId() != artistId) {
             System.out.println("The album does not belong to this artist.");
-            return;
+            return null;
         }
-//
-
-        if (albumDao.deleteAlbum(albumId)) {
-            System.out.println("Album deleted.");
-        } else {
-            System.out.println("Album was not deleted.");
-        }
+        return album;
     }
 }

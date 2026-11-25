@@ -3,9 +3,8 @@ package my.input_menu;
 import java.util.Scanner;
 
 public record InputHelpers(Scanner scanner) {
-    //public static final Scanner scanner = new Scanner(System.in);
 
-    public /*static*/ String readRequiredText(String prompt) {
+    public String readRequiredText(String prompt) {
         while (true) {
             System.out.println(prompt);
             String value = scanner.nextLine().trim();
@@ -16,13 +15,13 @@ public record InputHelpers(Scanner scanner) {
         }
     }
 
-    public /*static*/ String readOptionalText(String prompt) {
+    public String readOptionalText(String prompt) {
         System.out.println(prompt);
         String value = scanner.nextLine().trim();
         return value.isEmpty() ? null : value;
     }
 
-    public /*static*/ int readPositiveInt(String prompt) {
+    public int readPositiveInt(String prompt) {
         while (true) {
             System.out.println(prompt);
             String input = scanner.nextLine().trim();
@@ -31,8 +30,8 @@ public record InputHelpers(Scanner scanner) {
                 if (value > 0) {
                     return value;
                 }
-            } catch (NumberFormatException e) {
-                //e.printStackTrace();
+            } catch (NumberFormatException ignored) {
+                //
             }
             System.out.println("Enter a valid positive number.");
         }
@@ -61,7 +60,7 @@ public record InputHelpers(Scanner scanner) {
 
     //
 
-    public /*static*/ String readArtistType() {
+    public String readArtistType() {
         while (true) {
             System.out.println("Enter artist type ('solo' or 'band'):");
             String type = scanner.nextLine().trim().toLowerCase();

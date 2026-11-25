@@ -52,7 +52,6 @@ public class AlbumDao {
 
     public List<Album> getAllAlbums() {
         String sql = "SELECT * FROM album";
-        //return DaoHelpers.executeAlbumQuery(sql);
         return DaoHelpers.executeQuery(sql, DaoHelpers::mapAlbum);
     }
 
@@ -61,9 +60,7 @@ public class AlbumDao {
                 SELECT * 
                 FROM album 
                 WHERE id = ?""";
-        //List<Album> albums = DaoHelpers.executeAlbumQuery(sql, id);
         List<Album> albums = DaoHelpers.executeQuery(sql, DaoHelpers::mapAlbum, id);
-        //
         if (!albums.isEmpty()) {
             return albums.getFirst();
         } else {
@@ -78,8 +75,6 @@ public class AlbumDao {
                 SELECT * 
                 FROM album
                 WHERE artist_id = ?""";
-        /*List<Album> albums = DaoHelpers.executeQuery(sql, DaoHelpers::mapAlbum, artistId);
-        if (!albums.isEmpty()) {            return albums;        } else {            return null;        }*/
         return DaoHelpers.executeQuery(sql, DaoHelpers::mapAlbum, artistId);
     }
 

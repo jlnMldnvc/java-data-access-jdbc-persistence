@@ -1,6 +1,6 @@
 # Izvođači i albumi: Java JDBC projekat
 
-Konzolna aplikacija koja upravlja muzičkim izvođačima i njihovim albumima u MySQL bazi. Koristi JDBC bez ORM alata, DAO sloj, mali servisni sloj i `RowMapper` koji redove iz baze pretvara u Java objekte.
+Konzolna aplikacija upravlja izvođačima i njihovim albumima u MySQL bazi. Koristi čisti JDBC bez ORM-a, DAO sloj, mali servisni sloj i `RowMapper` za pretvaranje redova iz baze u Java objekte.
 
 English version: [README.md](README.md)
 
@@ -11,12 +11,11 @@ English version: [README.md](README.md)
 - [Tehnologije](#tehnologije)
 - [Struktura projekta](#struktura-projekta)
 - [Preduslovi](#preduslovi)
-- [Podešavanje baze podataka](#podešavanje-baze-podataka)
-- [Podaci za prijavu](#podaci-za-prijavu)
+- [Podešavanje baze](#podešavanje-baze)
+- [Podešavanje konekcije](#podešavanje-konekcije)
 - [Pokretanje projekta](#pokretanje-projekta)
 - [Konzolni meni](#konzolni-meni)
 - [Primeri korišćenja](#primeri-korišćenja)
-- [Primer izlaza](#primer-izlaza)
 - [Napomene](#napomene)
 - [Licenca](#licenca)
 
@@ -24,10 +23,10 @@ English version: [README.md](README.md)
 
 Aplikacija koristi dve tabele:
 
-- `artist`
-- `album`
+- `artist` - izvođači;
+- `album` - albumi.
 
-Album pripada jednom izvođaču preko `album.artist_id`, a jedan izvođač može imati više albuma.
+Svaki album ima strani ključ `artist_id`, kojim je povezan sa izvođačem.
 
 Glavne komponente:
 
@@ -35,35 +34,35 @@ Glavne komponente:
 - DAO klase: `ArtistDao`, `AlbumDao`
 - Zajednički JDBC kod: `DaoHelpers`, `RowMapper`
 - Servis: `DiscographyService`
-- Konzolne klase: `ArtistMenuActions`, `AlbumMenuActions`, `InputHelpers`
+- Konzolne akcije: `ArtistMenuActions`, `AlbumMenuActions`, `InputHelpers`
 - Ulazna tačka: `Main`
-- Pomoćna klasa: `DatabaseUtil`
+- Pomoćna klasa za konekciju: `DatabaseUtil`
 
 ## Funkcionalnosti
 
 - Dodavanje, prikaz, izmena i brisanje izvođača
 - Prikaz svih izvođača ili jednog izvođača po ID-u
-- Filtriranje izvođača po tipu ili godini formiranja
-- Prikaz svih albuma ili albuma jednog izvođača
-- Upravljanje albumima izabranog izvođača kroz poseban podmeni
-- Dodavanje novog albuma izabranom izvođaču
-- Izmena postojećeg albuma izabranog izvođača
-- Brisanje postojećeg albuma izabranog izvođača
-- Prikaz diskografije izvođača pomoću odvojenih JDBC upita
-- Prikaz albuma jedne izdavačke kuće zajedno sa izvođačem pomoću SQL `JOIN` upita
+- Filtriranje izvođača po tipu i godini formiranja
+- Upravljanje albumima izabranog izvođača kroz podmeni
+- Dodavanje, prikaz, izmena i brisanje albuma
+- Sprečavanje izmene ili brisanja albuma drugog izvođača
+- Provera da godina izdanja albuma nije ranija od godine formiranja izvođača
+- Prikaz diskografije izvođača
+- Prikaz albuma jedne izdavačke kuće zajedno sa izvođačima pomoću SQL `JOIN` upita
+- Čitanje korisničkog unosa i ponavljanje unosa ako nije ispravan
 
 ## Tehnologije
 
 - Java 25
 - MySQL
-- JDBC/MySQL Connector/J
+- JDBC i MySQL Connector/J
 - Maven
 - IntelliJ IDEA ili drugi Java IDE
 
 ## Struktura projekta
 
 ```text
-java-data-access-jpa-perzistencija/
+java-data-access-jdbc-persistence/
 ├── pom.xml
 ├── README.md
 ├── README-serbian.md
@@ -92,7 +91,8 @@ java-data-access-jpa-perzistencija/
         │           └── DatabaseUtil.java
         └── resources/
             ├── database.sql
-            └── db.properties
+            ├── db.properties
+            └── db.properties.example
 ```
 
 ## Preduslovi
@@ -102,65 +102,71 @@ java-data-access-jpa-perzistencija/
 - Maven
 - MySQL Connector/J definisan u `pom.xml`
 
-## Podešavanje baze podataka
+## Podešavanje baze
 
-Pokreni fajl `src/main/resources/database.sql` pre pokretanja aplikacije.
+Izvršite skriptu:
 
-Skripta:
+```text
+src/main/resources/database.sql
+```
 
-- kreira bazu `java-data-access-jpa-perzistencija`
-- ponovo kreira tabele `artist` i `album`
-- ubacuje pet test izvođača
-- ubacuje pet test albuma
-- dodaje `ON DELETE CASCADE`, pa brisanje izvođača briše i njegove albume
+Skripta kreira bazu:
 
-Skripta briše postojeće tabele i podatke i ponovo ih kreira.
+```text
+java-data-access-jpa-perzistencija
+```
+
+Zatim briše i ponovo kreira tabele `artist` i `album` i ubacuje test podatke.
+
+Brisanje izvođača automatski briše njegove albume zahvaljujući:
+
+```sql
+ON DELETE CASCADE
+```
 
 ### Tabela `artist`
 
-| Kolona | Tip | Pravilo |
+| Kolona | Tip | Obavezna |
 |---|---|---|
-| `id` | `INT` | Primarni ključ i auto-increment |
-| `name` | `VARCHAR(255)` | Obavezno |
-| `type` | `VARCHAR(10)` | `solo` ili `band` |
-| `formation_year` | `INT` | Obavezno |
-| `dissolution_year` | `INT` | Može biti `NULL` |
-| `official_site` | `VARCHAR(255)` | Može biti `NULL` |
+| `id` | `INT` | Da |
+| `name` | `VARCHAR(255)` | Da |
+| `type` | `VARCHAR(10)` | Da |
+| `formation_year` | `INT` | Da |
+| `dissolution_year` | `INT` | Ne |
+| `official_site` | `VARCHAR(255)` | Ne |
 
 ### Tabela `album`
 
-| Kolona | Tip | Pravilo |
+| Kolona | Tip | Obavezna |
 |---|---|---|
-| `id` | `INT` | Primarni ključ i auto-increment |
-| `artist_id` | `INT` | Strani ključ ka `artist.id` |
-| `title` | `VARCHAR(255)` | Obavezno |
-| `release_year` | `INT` | Obavezno |
-| `publisher` | `VARCHAR(255)` | Obavezno |
+| `id` | `INT` | Da |
+| `artist_id` | `INT` | Da |
+| `title` | `VARCHAR(255)` | Da |
+| `release_year` | `INT` | Da |
+| `publisher` | `VARCHAR(255)` | Da |
 
-## Podaci za prijavu
+## Podešavanje konekcije
 
-Podaci za konekciju čitaju se ovim redosledom:
+Podaci za prijavu se čitaju ovim redosledom:
 
-1. environment varijabla `DB_USER`
-2. vrednost `DB_USER` iz `src/main/resources/db.properties`
-3. podrazumevano korisničko ime `root`
+1. Environment varijabla `DB_USER` ili `DB_PASSWORD`
+2. Vrednost iz `src/main/resources/db.properties`
+3. Podrazumevano korisničko ime `root`
 
-Lozinka se čita ovim redosledom:
-
-1. environment varijabla `DB_PASSWORD`
-2. vrednost `DB_PASSWORD` iz `src/main/resources/db.properties`
-3. prazan string
-
-Primer `db.properties`:
+Primer lokalnog `db.properties`:
 
 ```properties
-DB_USER=root
-DB_PASSWORD=
+DB_USER=vaše-korisničko-ime
+DB_PASSWORD=vaša-lozinka
 ```
 
-Nemoj postavljati stvarnu lozinku u javni repozitorijum. U produkcionom projektu treba koristiti tajni menadžer ili environment varijable.
+Ovaj fajl je ignorisan u `.gitignore`, pa se ne šalje na GitHub:
 
-U IntelliJ IDEA, environment varijable se mogu podesiti preko:
+```gitignore
+db.properties
+```
+
+U IntelliJ IDEA, environment varijable možete podesiti preko:
 
 ```text
 Run → Edit Configurations → Environment variables
@@ -169,41 +175,59 @@ Run → Edit Configurations → Environment variables
 Primer:
 
 ```text
-DB_USER=root;DB_PASSWORD=my-password
+DB_USER=root;DB_PASSWORD=vaša-lozinka
 ```
+
+Nemojte postavljati stvarnu lozinku u repozitorijum.
 
 ## Pokretanje projekta
 
-1. Pokreni MySQL server.
-2. Izvrši `src/main/resources/database.sql`.
-3. Podesi podatke u environment varijablama ili u `db.properties`.
-4. Pokreni `my.Main` iz IntelliJ IDEA-e.
+1. Pokrenite MySQL Server.
+2. Izvršite `src/main/resources/database.sql`.
+3. Podesite `DB_USER` i `DB_PASSWORD` ili kreirajte lokalni `db.properties`.
+4. Pokrenite `my.Main` iz IntelliJ IDEA-e.
 
 ## Konzolni meni
+
+### Glavni meni
+
+| Opcija | Akcija |
+|---|---|
+| 1 | Upravljanje izvođačima |
+| 2 | Upravljanje albumima |
+| 3 | Prikaz diskografije |
+| 4 | Izlaz |
+
+### Podmeni izvođača
 
 | Opcija | Akcija |
 |---|---|
 | 1 | Dodaj izvođača |
 | 2 | Prikaži sve izvođače |
 | 3 | Prikaži izvođača po ID-u |
-| 4 | Obriši izvođača |
-| 5 | Izmeni izvođača |
-| 7 | Filtriraj izvođače po tipu |
-| 8 | Filtriraj izvođače po godini formiranja |
-| 9 | Upravljaj albumima izabranog izvođača |
-| 10 | Prikaži diskografiju izvođača |
-| 11 | Prikaži albume izdavačke kuće |
-| 12 | Izlaz |
+| 4 | Izmeni izvođača |
+| 5 | Obriši izvođača |
+| 6 | Filtriraj izvođače po tipu |
+| 7 | Filtriraj izvođače po godini formiranja |
+| 8 | Nazad |
 
-Opcija 9 otvara podmeni:
+### Podmeni albuma
+
+| Opcija | Akcija |
+|---|---|
+| 1 | Izaberi izvođača i upravljaj njegovim albumima |
+| 2 | Prikaži albume izdavačke kuće |
+| 3 | Nazad |
+
+Nakon izbora izvođača otvara se CRUD podmeni za njegovе albumе:
 
 | Opcija podmenija | Akcija |
 |---|---|
-| 1 | Prikaži albume izabranog izvođača |
-| 2 | Dodaj album izabranom izvođaču |
-| 3 | Izmeni album izabranog izvođača |
-| 4 | Obriši album izabranog izvođača |
-| 5 | Nazad u glavni meni |
+| 1 | Prikaži albume izvođača |
+| 2 | Dodaj album |
+| 3 | Izmeni album |
+| 4 | Obriši album |
+| 5 | Nazad |
 
 ## Primeri korišćenja
 
@@ -241,55 +265,16 @@ Discography discography =
 System.out.println(discography);
 ```
 
-### Prikaz albuma izdavačke kuće zajedno sa izvođačima
-
-```java
-List<AlbumWithArtist> results =
-        albumDao.getAlbumsWithArtistsByPublisher("EMI");
-
-for (AlbumWithArtist result : results) {
-    System.out.println(result);
-}
-```
-
-## Primer izlaza
-
-Prikaz izvođača tipa `solo`:
-
-```text
-Artist { id = 2, name = 'Adele', type = 'solo', formationYear = 2006, dissolutionYear = null, officialSite = 'https://www.adele.com' }
-Artist { id = 4, name = 'Sia', type = 'solo', formationYear = 1999, dissolutionYear = null, officialSite = 'https://www.sia.net' }
-```
-
-Diskografija izvođača:
-
-```text
-Discography {
-    artist = Artist { id = 1, name = 'Pink Floyd', type = 'band', formationYear = 1965, dissolutionYear = 2014, officialSite = '1983? no, officialSite = 'https://www.pinkfloyd.com' }
-    albums =
-        Album { id = 1, artistId = 1, title = 'The Dark Side of the Moon', releaseYear = 1973, publisher = 'Harvest' }
-}
-```
-
-Izdavačka kuća `EMI`:
-
-```text
-AlbumWithArtist  {
-    artist = Artist { id = 5, name = 'Queen', type = 'band', formationYear = 1970, dissolutionYear = 2018, officialSite = 'https://www.queenonline.com' }
-    album =
-        Album { id = 5, artistId = 5, title = 'A Night at the Opera', releaseYear = 1975, publisher = 'EMI' }
-}
-```
-
 ## Napomene
 
-- Ovo je edukativni JDBC projekat i ne koristi Hibernate ni JPA.
-- SQL parametri se prosleđuju kroz `PreparedStatement`.
+- Ovo je edukativni JDBC projekat i ne koristi Hibernate, JPA ili drugi ORM.
+- SQL parametri se prosleđuju kroz `PreparedStatement`, ne konkatenacijom u SQL string.
 - `DaoHelpers.executeQuery` mapira svaki red iz `ResultSet`-a pomoću `RowMapper`-a.
 - Diskografija se gradi iz dva DAO upita i spaja u Javi.
-- Izmena i brisanje albuma proveravaju da izabrani album pripada izabranom izvođaču.
+- Izmena i brisanje albuma proveravaju da album pripada izabranom izvođaču.
+- Dodavanje i izmena albuma provjeravaju da je godina izdanja najmanje godina formiranja izvođača.
 - Izuzeci iz DAO sloja se pretvaraju u `RuntimeException` i obrađuju u konzolnom meniju.
-- Stvarne lozinke ne treba postavljati u fajl ili repozitorijum.
+- Stvarne lozinke ne treba dodavati u repozitorijum.
 
 ## Licenca
 

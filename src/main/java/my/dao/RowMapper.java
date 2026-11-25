@@ -4,7 +4,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 /**
-I have 1 row from database
+ I have 1 row from database
  Map this row in T class object
  where T is Artist or Album
  */
