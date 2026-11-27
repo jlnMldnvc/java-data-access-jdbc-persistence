@@ -2,9 +2,17 @@ package my.input_menu;
 
 import java.util.Scanner;
 
-public record InputHelpers(Scanner scanner) {
+public class InputHelpers {
+    //public static final Scanner scanner = new Scanner(System.in);
+    //
+    private final Scanner scanner;
 
-    public String readRequiredText(String prompt) {
+    public InputHelpers(Scanner scanner) {
+        this.scanner = scanner;
+    }
+    //
+
+    public /*static*/ String readRequiredText(String prompt) {
         while (true) {
             System.out.println(prompt);
             String value = scanner.nextLine().trim();
@@ -15,13 +23,13 @@ public record InputHelpers(Scanner scanner) {
         }
     }
 
-    public String readOptionalText(String prompt) {
+    public /*static*/ String readOptionalText(String prompt) {
         System.out.println(prompt);
         String value = scanner.nextLine().trim();
         return value.isEmpty() ? null : value;
     }
 
-    public int readPositiveInt(String prompt) {
+    public /*static*/ int readPositiveInt(String prompt) {
         while (true) {
             System.out.println(prompt);
             String input = scanner.nextLine().trim();
@@ -30,37 +38,14 @@ public record InputHelpers(Scanner scanner) {
                 if (value > 0) {
                     return value;
                 }
-            } catch (NumberFormatException ignored) {
-                //
+            } catch (NumberFormatException e) {
+                //e.printStackTrace();
             }
             System.out.println("Enter a valid positive number.");
         }
     }
 
-    //
-
-    public Integer readOptionalPositiveInt(String prompt) {
-        while (true) {
-            System.out.println(prompt);
-            String value = scanner.nextLine().trim();
-            if (value.isEmpty()) {
-                return null;
-            }
-            try {
-                int number = Integer.parseInt(value);
-                if (number > 0) {
-                    return number;
-                }
-            } catch (NumberFormatException ignored) {
-                //
-            }
-            System.out.println("Enter a valid positive number, or leave blank to keep the current value.");
-        }
-    }
-
-    //
-
-    public String readArtistType() {
+    public /*static*/ String readArtistType() {
         while (true) {
             System.out.println("Enter artist type ('solo' or 'band'):");
             String type = scanner.nextLine().trim().toLowerCase();

@@ -33,7 +33,7 @@ public class ArtistDao {
             statement.setInt(6, id);
             return statement.executeUpdate() > 0;
         } catch (SQLException e) {
-            throw new RuntimeException("Failed to update artist with ID " + id, e);
+            throw new RuntimeException("Failed to update artist " + artist, e);
         }
     }
 
@@ -57,8 +57,8 @@ public class ArtistDao {
         String sql = "SELECT * FROM artist WHERE id = ?";
         List<Artist> artists = DaoHelpers.executeQuery(sql, DaoHelpers::mapArtist, id);
         if (!artists.isEmpty()) {
-           // return artists.get(0);
-            return artists.getFirst();
+            return artists.get(0);
+            //return artists.getFirst();
         } else {
             return null;
         }

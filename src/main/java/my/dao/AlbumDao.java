@@ -10,48 +10,51 @@ import java.sql.SQLException;
 import java.util.List;
 
 public class AlbumDao {
-
-    public boolean insertAlbum(Album album) {
+    public /*void*/ boolean insertAlbum(Album album) {
         String sql = """
-            INSERT INTO album (artist_id, title, release_year, publisher)
-            VALUES (?, ?, ?, ?)""";
+                INSERT INTO album (artist_id, title, release_year, publisher) 
+                VALUES (?, ?, ?, ?)""";
         try (Connection connection = DatabaseUtil.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             DaoHelpers.setAlbumFields(album, statement);
+            //statement.executeUpdate();
             return statement.executeUpdate() > 0;
         } catch (SQLException e) {
-            throw new RuntimeException("Failed to insert album.", e);
+            throw new RuntimeException("Failed to insert album " + album, e);
         }
     }
 
     public boolean updateAlbum(int id, Album album) {
         String sql = """
-            UPDATE album
-            SET artist_id = ?, title = ?, release_year = ?, publisher = ?
-            WHERE id = ?""";
+                UPDATE album 
+                SET artist_id = ?, title = ?, release_year = ?, publisher = ? 
+                WHERE id = ?""";
         try (Connection connection = DatabaseUtil.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             DaoHelpers.setAlbumFields(album, statement);
             statement.setInt(5, id);
             return statement.executeUpdate() > 0;
         } catch (SQLException e) {
-            throw new RuntimeException("Failed to update album with ID " + id, e);
+            throw new RuntimeException("Failed to update album " + album, e);
         }
     }
 
     public boolean deleteAlbum(int id) {
-        String sql = "DELETE FROM album WHERE id = ?";
+        String sql = """
+                DELETE FROM album 
+                       WHERE id = ?""";
         try (Connection connection = DatabaseUtil.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, id);
             return statement.executeUpdate() > 0;
         } catch (SQLException e) {
-            throw new RuntimeException("Failed to delete album with ID " + id, e);
+            throw new RuntimeException("Failed to delete album with ID: " + id, e);
         }
     }
 
     public List<Album> getAllAlbums() {
         String sql = "SELECT * FROM album";
+        //return DaoHelpers.executeAlbumQuery(sql);
         return DaoHelpers.executeQuery(sql, DaoHelpers::mapAlbum);
     }
 
@@ -60,9 +63,14 @@ public class AlbumDao {
                 SELECT * 
                 FROM album 
                 WHERE id = ?""";
+        //List<Album> albums = DaoHelpers.executeAlbumQuery(sql, id);
         List<Album> albums = DaoHelpers.executeQuery(sql, DaoHelpers::mapAlbum, id);
+        //
         if (!albums.isEmpty()) {
-            return albums.getFirst();
+            //
+            return albums.get(0);
+            //return albums.getFirst();
+            //
         } else {
             return null;
         }
@@ -75,6 +83,8 @@ public class AlbumDao {
                 SELECT * 
                 FROM album
                 WHERE artist_id = ?""";
+        /*List<Album> albums = DaoHelpers.executeQuery(sql, DaoHelpers::mapAlbum, artistId);
+        if (!albums.isEmpty()) {            return albums;        } else {            return null;        }*/
         return DaoHelpers.executeQuery(sql, DaoHelpers::mapAlbum, artistId);
     }
 

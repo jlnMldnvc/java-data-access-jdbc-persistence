@@ -1,48 +1,29 @@
 package my.input_menu;
 
+import my.dao.AlbumDao;
 import my.dao.ArtistDao;
 import my.model.Artist;
 
 import java.util.List;
 
 
-public record ArtistMenuActions(ArtistDao artistDao, InputHelpers inputHelpers) {
-    //
-    public void manageArtists() {
-        boolean managing = true;
-        while (managing) {
-            System.out.println("""
-                
-                Artist operations:
-                
-                1. Add artist
-                2. Show all artists
-                3. Show artist by ID
-                4. Edit artist
-                5. Delete artist
-                6. Filter by type
-                7. Filter by formation year
-                8. Back
-                """);
+public class ArtistMenuActions {
+    //public static ArtistDao artistDao = new ArtistDao();
+//
+    private final ArtistDao artistDao;
+    private final InputHelpers inputHelpers;
 
-            int choice = inputHelpers.readPositiveInt("Choose option 1-8:");
-            switch (choice) {
-                case 1 -> addArtist();
-                case 2 -> showAllArtists();
-                case 3 -> showArtistById();
-                case 4 -> editArtist();
-                case 5 -> deleteArtist();
-                case 6 -> filterArtistsByType();
-                case 7 -> filterArtistsByYear();
-                case 8 -> managing = false;
-                default -> System.out.println("Invalid option, choose 1-8.");
-            }
-        }
+    public ArtistMenuActions(ArtistDao artistDao,
+                             InputHelpers inputHelpers) {
+        this.artistDao = artistDao;
+        this.inputHelpers = inputHelpers;
     }
+
     //
 
-    public void filterArtistsByYear() {
-        int year = inputHelpers.readPositiveInt("Show artists formed after year:");
+    public /*static*/ void filterArtistsByYear() {
+        int year = inputHelpers.readPositiveInt("Enter artist year to filter:");
+        //
         List<Artist> artists = artistDao.getArtistsFormedAfter(year);
         if (artists.isEmpty()) {
             System.out.println("No artists found.");
@@ -51,8 +32,9 @@ public record ArtistMenuActions(ArtistDao artistDao, InputHelpers inputHelpers) 
         artists.forEach(System.out::println);
     }
 
-    public void filterArtistsByType() {
+    public /*static*/ void filterArtistsByType() {
         String type = inputHelpers.readArtistType();
+        //
         List<Artist> artists = artistDao.getArtistsByType(type);
         if (artists.isEmpty()) {
             System.out.println("No artists found.");
@@ -61,13 +43,13 @@ public record ArtistMenuActions(ArtistDao artistDao, InputHelpers inputHelpers) 
         artists.forEach(System.out::println);
     }
 
-    public void deleteArtist() {
+    public /*static*/ void deleteArtist() {
         int id = inputHelpers.readPositiveInt("Enter artist ID to delete:");
         boolean deleted = artistDao.deleteArtist(id);
         System.out.println(deleted ? "Artist and related albums deleted." : "No artist found with ID " + id + ".");
     }
 
-    public void editArtist() {
+    public /*static*/ void editArtist() {
         int id = inputHelpers.readPositiveInt("Enter artist ID to edit:");
 
         Artist artist = artistDao.getArtistById(id);
@@ -88,9 +70,19 @@ public record ArtistMenuActions(ArtistDao artistDao, InputHelpers inputHelpers) 
             artist.setType(type);
         }
 
-        Integer formed = inputHelpers.readOptionalPositiveInt("New formation year (leave blank to keep " + artist.getFormationYear() + "):");
+        String formed = inputHelpers.readOptionalText("New formation year (leave blank to keep " + artist.getFormationYear() + "):");
         if (formed != null) {
-            artist.setFormationYear(formed);
+            try {
+                int y = Integer.parseInt(formed);
+                if (y <= 0) {
+                    System.out.println("Formation year must be positive; update cancelled.");
+                    return;
+                }
+                artist.setFormationYear(y);
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid formation year; update cancelled.");
+                return;
+            }
         }
 
         String dissolved = inputHelpers.readOptionalText("New dissolution year (leave blank to keep " + artist.getDissolutionYear() + ", or enter 'null' to clear it):");
@@ -117,13 +109,13 @@ public record ArtistMenuActions(ArtistDao artistDao, InputHelpers inputHelpers) 
         System.out.println(artistDao.updateArtist(id, artist) ? "Artist updated." : "Artist was not updated.");
     }
 
-    public  void showArtistById() {
+    public /*static*/ void showArtistById(/*int id*/) {
         int id = inputHelpers.readPositiveInt("Enter artist ID:");
         Artist artist = artistDao.getArtistById(id);
-        System.out.println(artist != null ? artist : "No artist with ID " + id);
+        System.out.println(artist != null ? artist : "No artist with ID.");
     }
 
-    public  void showAllArtists() {
+    public void showAllArtists() {
         List<Artist> artists = artistDao.getAllArtists();
         if (artists.isEmpty()) {
             System.out.println("No artists found.");
@@ -132,13 +124,15 @@ public record ArtistMenuActions(ArtistDao artistDao, InputHelpers inputHelpers) 
         artists.forEach(System.out::println);
     }
 
-    public void addArtist() {
+    public /*static*/ void addArtist() {
         Artist artist = new Artist();
+
         artist.setName(inputHelpers.readRequiredText("Enter artist name:"));
         artist.setType(inputHelpers.readArtistType());
         artist.setFormationYear(inputHelpers.readPositiveInt("Enter formation year:"));
+
         String dissolutionInput = inputHelpers.readOptionalText("Enter dissolution year, or enter 'null' if the artist is still active:");
-        if (dissolutionInput == null || dissolutionInput.equalsIgnoreCase("null")) {
+        if (dissolutionInput == null || dissolutionInput.isBlank() || dissolutionInput.equalsIgnoreCase("null")) {
             artist.setDissolutionYear(null);
         } else {
             //
@@ -156,7 +150,9 @@ public record ArtistMenuActions(ArtistDao artistDao, InputHelpers inputHelpers) 
             }
             artist.setDissolutionYear(dissolutionYear);
         }
+
         artist.setOfficialSite(inputHelpers.readOptionalText("Enter official website, or leave blank if there is none:"));
+
         System.out.println(artistDao.insertArtist(artist) ? "Artist added." : "Artist could not be added.");
     }
 }
