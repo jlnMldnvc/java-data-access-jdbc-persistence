@@ -11,8 +11,25 @@ public class Artist {
     public Artist() {
     }
 
+    public Artist(int id, String name, String type, int formationYear, Integer dissolutionYear, String officialSite) {
+        this.id = id;
+        this.name = name;
+        this.type = type;
+        this.formationYear = formationYear;
+        this.dissolutionYear = dissolutionYear;
+        this.officialSite = officialSite;
+    }
+
+    public Artist(String name, String type, int formationYear, Integer dissolutionYear, String officialSite) {
+        this(0, name, type, formationYear, dissolutionYear, officialSite);
+    }
+
     public void setId(int id) {
         this.id = id;
+    }
+
+    public int getId() {
+        return id;
     }
 
     public String getName() {
@@ -62,7 +79,7 @@ public class Artist {
                 ", name = '" + name + '\'' +
                 ", type = '" + type + '\'' +
                 ", formationYear = " + formationYear +
-                ", dissolutionYear = " + dissolutionYear +
+                ", dissolutionYear = " + (dissolutionYear == null ? "active" : dissolutionYear) +
                 ", officialSite = " + (officialSite == null ? "null" : "'" + officialSite + "'") +
                 " }";
     }

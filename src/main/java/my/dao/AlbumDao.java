@@ -2,32 +2,46 @@ package my.dao;
 
 import my.model.Album;
 import my.model.AlbumWithArtist;
+import my.model.Artist;
 import my.util.DatabaseUtil;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.SQLException;
+import java.sql.*;
 import java.util.List;
+import java.util.Optional;
 
 public class AlbumDao {
-    public /*void*/ boolean insertAlbum(Album album) {
+    //
+    //public boolean insertAlbum(Album album) {
+    public int insertAlbum(Album album) {
+        //
         String sql = """
-                INSERT INTO album (artist_id, title, release_year, publisher) 
+                INSERT INTO album (artist_id, title, release_year, publisher)
                 VALUES (?, ?, ?, ?)""";
-        try (Connection connection = DatabaseUtil.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
+        try (
+                Connection connection = DatabaseUtil.getConnection();
+                PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             DaoHelpers.setAlbumFields(album, statement);
-            //statement.executeUpdate();
-            return statement.executeUpdate() > 0;
+            //
+            //return statement.executeUpdate() > 0;
+            statement.executeUpdate();
+            //
+            try (ResultSet resultSet = statement.getGeneratedKeys()) {
+                if (resultSet.next()) {
+                    return resultSet.getInt(1);
+                }
+            }
+            //
+            throw new IllegalStateException("Insert succeeded, but no album ID was returned.");
+            //
         } catch (SQLException e) {
-            throw new RuntimeException("Failed to insert album " + album, e);
+            throw new RuntimeException("Failed to insert album.", e);
         }
     }
 
     public boolean updateAlbum(int id, Album album) {
         String sql = """
-                UPDATE album 
-                SET artist_id = ?, title = ?, release_year = ?, publisher = ? 
+                UPDATE album
+                SET artist_id = ?, title = ?, release_year = ?, publisher = ?
                 WHERE id = ?""";
         try (Connection connection = DatabaseUtil.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -35,64 +49,70 @@ public class AlbumDao {
             statement.setInt(5, id);
             return statement.executeUpdate() > 0;
         } catch (SQLException e) {
-            throw new RuntimeException("Failed to update album " + album, e);
+            throw new RuntimeException("Failed to update album with ID " + id, e);
         }
     }
 
     public boolean deleteAlbum(int id) {
-        String sql = """
-                DELETE FROM album 
-                       WHERE id = ?""";
+        String sql = "DELETE FROM album WHERE id = ?";
         try (Connection connection = DatabaseUtil.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, id);
             return statement.executeUpdate() > 0;
         } catch (SQLException e) {
-            throw new RuntimeException("Failed to delete album with ID: " + id, e);
+            throw new RuntimeException("Failed to delete album with ID " + id, e);
         }
     }
 
     public List<Album> getAllAlbums() {
-        String sql = "SELECT * FROM album";
-        //return DaoHelpers.executeAlbumQuery(sql);
+        //String sql = "SELECT * FROM album";
+        //
+        String sql = """
+                SELECT id, artist_id, title, release_year, publisher
+                FROM album
+                ORDER BY title""";
+        //
         return DaoHelpers.executeQuery(sql, DaoHelpers::mapAlbum);
     }
 
-    public Album getAlbumById(int id) {
+    /*public Album getAlbumById(int id) {
         String sql = """
                 SELECT * 
                 FROM album 
                 WHERE id = ?""";
-        //List<Album> albums = DaoHelpers.executeAlbumQuery(sql, id);
         List<Album> albums = DaoHelpers.executeQuery(sql, DaoHelpers::mapAlbum, id);
-        //
         if (!albums.isEmpty()) {
-            //
-            return albums.get(0);
-            //return albums.getFirst();
-            //
+            return albums.getFirst();
         } else {
             return null;
         }
+    }*/
+
+    public Optional<Album> getAlbumById(int id) {
+        String sql = """
+                SELECT id, artist_id, title, release_year, publisher
+                FROM album
+                WHERE id = ?""";
+        List<Album> albums = DaoHelpers.executeQuery(sql, DaoHelpers::mapAlbum, id);
+        return albums.stream().findFirst();
     }
 
-    //
+//
 
     public List<Album> getAlbumsByArtistId(int artistId) {
         String sql = """
-                SELECT * 
+                SELECT id, artist_id, title, release_year, publisher
                 FROM album
-                WHERE artist_id = ?""";
-        /*List<Album> albums = DaoHelpers.executeQuery(sql, DaoHelpers::mapAlbum, artistId);
-        if (!albums.isEmpty()) {            return albums;        } else {            return null;        }*/
+                WHERE artist_id = ?
+                ORDER BY release_year, title""";
         return DaoHelpers.executeQuery(sql, DaoHelpers::mapAlbum, artistId);
     }
 
-    //
+//
 
     public List<Album> getAlbumsByPublisher(String publisher) {
         String sql = """
-                SELECT *
+                SELECT id, artist_id, title, release_year, publisher
                 FROM album
                 WHERE publisher = ?""";
         return DaoHelpers.executeQuery(sql, DaoHelpers::mapAlbum, publisher);

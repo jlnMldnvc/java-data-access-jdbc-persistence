@@ -10,6 +10,14 @@ public class Album {
     public Album() {
     }
 
+    public Album(int id, int artistId, String title, int releaseYear, String publisher) {
+        this.id = id;
+        this.artistId = artistId;
+        this.title = title;
+        this.releaseYear = releaseYear;
+        this.publisher = publisher;
+    }
+
     public void setId(int id) {
         this.id = id;
     }

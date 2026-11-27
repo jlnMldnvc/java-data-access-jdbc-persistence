@@ -1,27 +1,31 @@
 package my.model;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
-public class Discography {
-    private final Artist artist;
-    private List<Album> albums;
-
-    public void setAlbums(List<Album> albums) {
-        this.albums = albums;
+public record Discography(Artist artist, List<Album> albums) {
+    //
+    public Discography {
+        albums = List.copyOf(albums);
     }
-
-    public Discography(Artist artist, List<Album> albums) {
-        this.artist = artist;
-        this.albums = albums;
-    }
+    //
 
     @Override
     public String toString() {
-        String albumLines = albums.stream()
-                .map(a -> "        " + a)
-                .collect(Collectors.joining("\n"));
+        /*String albumLines = albums.stream().map(a -> "\t\t" + a).collect(Collectors.joining("\n"));
+        return "Discography {\n\tartist = " + artist + "\n\talbums =\n" + albumLines + "\n}";*/
+        //
+        StringBuilder result = new StringBuilder("Discography {\n");
+        result.append("\tartist = ").append(artist).append("\n");
+        result.append("\talbums =\n");
 
-        return "Discography {\n    artist = " + artist + "\n    albums =\n" + albumLines + "\n}";
+        if (albums.isEmpty()) {
+            result.append("\t\t(no albums)\n");
+        } else {
+            albums.forEach(album ->
+                    result.append("\t\t").append(album).append("\n"));
+        }
+
+        result.append("}");
+        return result.toString();
     }
 }
