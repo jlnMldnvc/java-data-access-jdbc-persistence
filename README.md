@@ -17,6 +17,7 @@ A console application for managing musical artists and their albums in a MySQL d
 - [Usage Examples](#usage-examples)
 - [Notes](#notes)
 - [License](#license)
+- [Acknowledgments](#acknowledgments)
 
 ## Project Overview
 
@@ -28,13 +29,13 @@ Main components:
 - DAO classes: `ArtistDao`, `AlbumDao`, with shared code in `DaoHelpers`
 - `RowMapper<T>`: a functional interface that maps one `ResultSet` row to an object of type `T`
 - Services: `AlbumService`, `DiscographyService`
-- Console actions: `ArtistMenuActions`, `AlbumMenuActions` (one method for each menu action), and `InputHelpers` (reads and checks what the user types)
+- Console layer: `ArtistMenuActions` and `AlbumMenuActions` handle menu actions; `InputHelpers` reads and validates basic user input
 - Entry point: `Main` (menu)
 - Connection utility: `DatabaseUtil` (creates the JDBC connection)
 
 ## Origin
 
-This is my own implementation of a JDBC practice exercise (artists and albums, CRUD, discography, publisher query). The requirements come from that exercise. The code, the structure and this README are my own work.
+This is my implementation of a JDBC practice exercise. I used AI assistance as a learning and review tool, then reviewed, tested, and adapted the final code and documentation.
 
 The earlier, simpler versions of the code are kept as comments on purpose (for example, the first versions of the queries that did not use `RowMapper`). This way you can see how the solution grew step by step.
 
@@ -49,7 +50,7 @@ The earlier, simpler versions of the code are kept as comments on purpose (for e
 - Validate album release years against the selected artist's formation and dissolution years
 - Show an artist's discography. The artist and the albums are read with separate JDBC queries and combined in Java
 - Show albums of a publisher together with their artists using an SQL `JOIN`
-- Validate user input and repeat invalid prompts
+- Validate basic input such as required text, menu choices, positive numbers and artist type. Some business-rule validation failures cancel the current operation.
 - Rows are mapped to Java objects (`Artist`, `Album`). The application never prints a `ResultSet` directly
 
 ## Technologies
@@ -175,8 +176,9 @@ Example:
 ```text
 DB_USER=root;DB_PASSWORD=my-password
 ```
-
 Do not add real database passwords to the repository.
+
+Create `src/main/resources/db.properties` locally. This file is ignored by `.gitignore`; commit only `db.properties.example`.
 
 ## Running the Project
 
@@ -229,7 +231,7 @@ After choosing an artist, the album submenu provides:
 | 4 | Delete an album |
 | 0 | Back to the album menu |
 
-The program asks for the ID, type, year or publisher when it needs it. While editing an artist, leave a value blank to keep the old one. For the dissolution year and the website, enter `null` to remove the value.
+The program asks for the ID, type, year or publisher when it needs it. When editing an artist, leave a field blank to keep its current value. Enter `null` for the official website to clear it. A blank dissolution-year entry keeps its current value.
 
 ## Usage Examples
 
@@ -277,8 +279,8 @@ Filter artists by type (`solo`):
 
 ```text
 Artists where type is 'solo':
-Artist { id = 2, name = 'Adele', type = 'solo', formationYear = 2006, dissolutionYear = null, officialSite = 'https://www.adele.com' }
-Artist { id = 4, name = 'Sia', type = 'solo', formationYear = 1999, dissolutionYear = null, officialSite = 'https://www.sia.net' }
+Artist { id = 2, name = 'Adele', type = 'solo', formationYear = 2006, dissolutionYear = active, officialSite = 'https://www.adele.com' }
+Artist { id = 4, name = 'Sia', type = 'solo', formationYear = 1999, dissolutionYear = active, officialSite = 'https://www.sia.net' }
 ```
 
 Discography of the artist with ID 1:
@@ -295,7 +297,7 @@ Albums of the publisher `EMI` with their artists:
 
 ```text
 AlbumWithArtist  {
-    artist = Artist { id = 5, name = 'Queen', type = 'band', formationYear = 1970, dissolutionYear = 2018, officialSite = 'https://www.queenonline.com' }
+    artist = Artist { id = 5, name = 'Queen', type = 'band', formationYear = 1970, dissolutionYear = active, officialSite = 'https://www.queenonline.com' }
     album =
         Album { id = 5, artistId = 5, title = 'A Night at the Opera', releaseYear = 1975, publisher = 'EMI' }
 }
@@ -317,3 +319,9 @@ AlbumWithArtist  {
 ## License
 
 This is a personal learning project. All rights reserved.
+
+## Acknowledgments
+
+This project was developed independently as a Java JDBC exercise. AI assistance was used for code review, debugging, documentation, and implementation suggestions. The final code was reviewed and adapted by me.
+
+I used GitHub Copilot (and Claude, ChatGPT) as an AI assistant for code review and README/documentation suggestions. I reviewed, tested, and modified all final implementation decisions.
