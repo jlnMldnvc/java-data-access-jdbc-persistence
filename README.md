@@ -2,8 +2,6 @@
 
 A console application for managing musical artists and their albums in a MySQL database. It uses plain JDBC without an ORM, a DAO layer, a small service layer, and `RowMapper` implementations for converting database rows into Java objects.
 
-Serbian version: [README-serbian.md](README-serbian.md)
-
 ## Contents
 
 - [Project Overview](#project-overview)
@@ -30,7 +28,7 @@ Main components:
 - DAO classes: `ArtistDao`, `AlbumDao`, with shared code in `DaoHelpers`
 - `RowMapper<T>`: a functional interface that maps one `ResultSet` row to an object of type `T`
 - Services: `AlbumService`, `DiscographyService`
-- Console actions: `ArtistCRUD` and `AlbumCRUD` (one method for each menu action), `InputHelpers` (reads and checks what the user types)
+- Console actions: `ArtistMenuActions`, `AlbumMenuActions` (one method for each menu action), and `InputHelpers` (reads and checks what the user types)
 - Entry point: `Main` (menu)
 - Connection utility: `DatabaseUtil` (creates the JDBC connection)
 
@@ -62,15 +60,12 @@ The earlier, simpler versions of the code are kept as comments on purpose (for e
 - Maven
 - IntelliJ IDEA or another Java IDE
 
-`Main.java` uses the module import `import module java.base;`, which needs Java 25.
-
 ## Project Structure
 
 ```text
 <project-root>/
 ├── pom.xml
 ├── README.md
-├── README-serbian.md
 ├── .gitignore
 └── src/
     └── main/
@@ -121,24 +116,7 @@ If you delete an artist, the albums of that artist are deleted too (`ON DELETE C
 
 The connection settings are in `DatabaseUtil.java`:
 
-```java
-private static final String DB_NAME = "java-data-access-jpa-perzistencija";
-private static final String PORT = "3306";
-private static final String URL =
-            "jdbc:mysql://localhost:" + PORT + "/" + DB_NAME
-                    + "?useSSL=false"
-                    + "&serverTimezone=UTC"
-                    + "&allowPublicKeyRetrieval=true";
-private static final Properties properties = loadProperties();
-private static final String USER = System.getenv().getOrDefault("DB_USER", properties.getProperty("DB_USER", "root"));
-private static final String PASSWORD = System.getenv().getOrDefault("DB_PASSWORD", properties.getProperty("DB_PASSWORD", ""));
-
-private static Properties loadProperties() {
-        Properties properties = new Properties();
-        InputStream input = DatabaseUtil.class.getClassLoader().getResourceAsStream("db.properties");
-        return properties.load(input);
-    }
-```
+`DatabaseUtil` reads credentials from environment variables first, then from a local `db.properties` file, and finally uses the configured defaults. See `DatabaseUtil.java` for the connection URL and fallback behavior.
 
 The database name must be the same in the script and in `DatabaseUtil.java`. Do not commit your real password to the repository.
 
@@ -307,9 +285,9 @@ Discography of the artist with ID 1:
 
 ```text
 Discography {
-    artist = Artist { id = 1, name = 'Pink Floyd', type = 'band', formationYear = 1965, dissolutionYear = 2014, officialSite = 'https://www.pinkfloyd.com' }
-    albums =
-        [Album { id = 1, artistId = 1, title = 'The Dark Side of the Moon', releaseYear = 1973, publisher = 'Harvest' }]
+	artist = Artist { id = 1, name = 'Pink Floyd', type = 'band', formationYear = 1965, dissolutionYear = 2014, officialSite = 'https://www.pinkfloyd.com' }
+	albums =
+		Album { id = 1, artistId = 1, title = 'The Dark Side of the Moon', releaseYear = 1973, publisher = 'Harvest' }
 }
 ```
 
@@ -330,10 +308,10 @@ AlbumWithArtist  {
 - `DaoHelpers.executeQuery` maps each `ResultSet` row using `RowMapper`.
 - The discography is built with two DAO queries (`getArtistById` and `getAlbumsByArtistId`) and combined in Java. The publisher query uses one `JOIN`.
 - Album editing and deletion verify that the album belongs to the selected artist.
-- Album insert and edit operations verify that the release year is not earlier than the artist's formation year.
-- Inserts, updates and deletes throw a `RuntimeException` when the database call fails. The menu in `Main` catches it and prints a short message, so the program keeps running. Read queries print the error to the console and return an empty list. A real application would handle all errors in the same way.
+- Album insert and edit operations check that the release year falls within the artist's formation and dissolution years, when a dissolution year is set.
+- Read and write DAO operations convert SQL errors to `RuntimeException`. The main menu catches these exceptions and displays an error message.
 - Real passwords should not be committed to the repository.
-- User input is read and checked in `InputHelpers`. If the input is not valid, the program asks again.
+- `InputHelpers` validates basic input such as required text, menu choices, positive numbers and artist type. Some business-rule validation failures cancel the current operation.
 - Every DAO call opens its own database connection. This keeps the code simple, but it is not meant for a real application.
 
 ## License
