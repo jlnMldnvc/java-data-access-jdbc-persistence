@@ -7,6 +7,7 @@ Serbian version: [README-serbian.md](README-serbian.md)
 ## Contents
 
 - [Project Overview](#project-overview)
+- [Origin](#origin)
 - [Features](#features)
 - [Technologies](#technologies)
 - [Project Structure](#project-structure)
@@ -21,35 +22,37 @@ Serbian version: [README-serbian.md](README-serbian.md)
 
 ## Project Overview
 
-The application uses two tables:
-
-- `artist`
-- `album`
-
-Each album has an `artist_id` foreign key referencing an artist.
+The program reads and changes two tables, `artist` and `album`. An album belongs to one artist (`album.artist_id`), and one artist can have many albums.
 
 Main components:
 
 - Models: `Artist`, `Album`, `Discography`, `AlbumWithArtist`
-- DAO classes: `ArtistDao`, `AlbumDao`
-- Shared JDBC support: `DaoHelpers`, `RowMapper`
+- DAO classes: `ArtistDao`, `AlbumDao`, with shared code in `DaoHelpers`
+- `RowMapper<T>`: a functional interface that maps one `ResultSet` row to an object of type `T`
 - Services: `AlbumService`, `DiscographyService`
-- Console actions: `ArtistMenuActions`, `AlbumMenuActions`, `InputHelpers`
-- Entry point: `Main`
-- Connection utility: `DatabaseUtil`
+- Console actions: `ArtistCRUD` and `AlbumCRUD` (one method for each menu action), `InputHelpers` (reads and checks what the user types)
+- Entry point: `Main` (menu)
+- Connection utility: `DatabaseUtil` (creates the JDBC connection)
+
+## Origin
+
+This is my own implementation of a JDBC practice exercise (artists and albums, CRUD, discography, publisher query). The requirements come from that exercise. The code, the structure and this README are my own work.
+
+The earlier, simpler versions of the code are kept as comments on purpose (for example, the first versions of the queries that did not use `RowMapper`). This way you can see how the solution grew step by step.
 
 ## Features
 
 - Add, show, edit and delete artists
 - Show all artists or find an artist by ID
-- Filter artists by type or formation year
+- Filter artists by type (`solo` or `band`) or by formation year (formed after a given year)
 - Manage albums belonging to a selected artist through a submenu
 - Add, show, edit and delete albums
 - Prevent editing or deleting an album that belongs to another artist
 - Validate album release years against the selected artist's formation and dissolution years
-- Show an artist's discography
+- Show an artist's discography. The artist and the albums are read with separate JDBC queries and combined in Java
 - Show albums of a publisher together with their artists using an SQL `JOIN`
 - Validate user input and repeat invalid prompts
+- Rows are mapped to Java objects (`Artist`, `Album`). The application never prints a `ResultSet` directly
 
 ## Technologies
 
@@ -58,6 +61,8 @@ Main components:
 - JDBC and MySQL Connector/J
 - Maven
 - IntelliJ IDEA or another Java IDE
+
+`Main.java` uses the module import `import module java.base;`, which needs Java 25.
 
 ## Project Structure
 
@@ -100,30 +105,42 @@ Main components:
 
 - JDK 25
 - MySQL Server
-- Maven
-- MySQL Connector/J dependency in `pom.xml`
+- Maven (included in IntelliJ IDEA)
+- MySQL Connector/J (added as a dependency in `pom.xml`)
 
 ## Database Setup
 
-Run:
+The script `src/main/resources/database.sql` creates the database `java-data-access-jpa-perzistencija` and both tables, and inserts a few test rows (6 artists, 6 albums). The script drops and creates the tables again, so running it resets the data.
 
-```text
-src/main/resources/database.sql
+| Table | Columns |
+|---|---|
+| `artist` | `id`, `name`, `type` (`solo` or `band`), `formation_year`, `dissolution_year` (can be empty), `official_site` (can be empty) |
+| `album` | `id`, `artist_id` (foreign key to `artist`), `title`, `release_year`, `publisher` |
+
+If you delete an artist, the albums of that artist are deleted too (`ON DELETE CASCADE`).
+
+The connection settings are in `DatabaseUtil.java`:
+
+```java
+private static final String DB_NAME = "java-data-access-jpa-perzistencija";
+private static final String PORT = "3306";
+private static final String URL =
+            "jdbc:mysql://localhost:" + PORT + "/" + DB_NAME
+                    + "?useSSL=false"
+                    + "&serverTimezone=UTC"
+                    + "&allowPublicKeyRetrieval=true";
+private static final Properties properties = loadProperties();
+private static final String USER = System.getenv().getOrDefault("DB_USER", properties.getProperty("DB_USER", "root"));
+private static final String PASSWORD = System.getenv().getOrDefault("DB_PASSWORD", properties.getProperty("DB_PASSWORD", ""));
+
+private static Properties loadProperties() {
+        Properties properties = new Properties();
+        InputStream input = DatabaseUtil.class.getClassLoader().getResourceAsStream("db.properties");
+        return properties.load(input);
+    }
 ```
 
-The script creates the database:
-
-```text
-java-data-access-jpa-perzistencija
-```
-
-It also recreates the `artist` and `album` tables and inserts sample data.
-
-Deleting an artist automatically deletes their albums through:
-
-```sql
-ON DELETE CASCADE
-```
+The database name must be the same in the script and in `DatabaseUtil.java`. Do not commit your real password to the repository.
 
 ### Artist table
 
@@ -234,6 +251,8 @@ After choosing an artist, the album submenu provides:
 | 4 | Delete an album |
 | 0 | Back to the album menu |
 
+The program asks for the ID, type, year or publisher when it needs it. While editing an artist, leave a value blank to keep the old one. For the dissolution year and the website, enter `null` to remove the value.
+
 ## Usage Examples
 
 ### Show all artists
@@ -257,7 +276,51 @@ albums.forEach(System.out::println);
 
 ```java
 DiscographyService discographyService = new DiscographyService(artistDao, albumDao);
-discographyService.getDiscographyByArtistId(artistId).ifPresentOrElse(System.out::println, () -> System.out.println("No artist found with ID " + artistId + "."));
+int artistId = inputHelpers.readPositiveInt("Enter artist ID:");
+Optional<Discography> discographyByArtistId = discographyService.getDiscographyByArtistId(artistId);
+discographyByArtistId.ifPresent(System.out::println);
+```
+
+### Get the albums of a publisher together with their artists
+
+```java
+Scanner scanner = new Scanner(System.in);
+InputHelpers inputHelpers = new InputHelpers(scanner);
+String publisher = inputHelpers.readRequiredText("Enter publisher:");
+List<AlbumWithArtist> results = albumDao.getAlbumsWithArtistsByPublisher(publisher);
+results.forEach(System.out::println);
+```
+
+## Example Output
+
+The output below uses the test data from `database.sql`. Operations that change data (add, edit, delete) are not shown.
+
+Filter artists by type (`solo`):
+
+```text
+Artists where type is 'solo':
+Artist { id = 2, name = 'Adele', type = 'solo', formationYear = 2006, dissolutionYear = null, officialSite = 'https://www.adele.com' }
+Artist { id = 4, name = 'Sia', type = 'solo', formationYear = 1999, dissolutionYear = null, officialSite = 'https://www.sia.net' }
+```
+
+Discography of the artist with ID 1:
+
+```text
+Discography {
+    artist = Artist { id = 1, name = 'Pink Floyd', type = 'band', formationYear = 1965, dissolutionYear = 2014, officialSite = 'https://www.pinkfloyd.com' }
+    albums =
+        [Album { id = 1, artistId = 1, title = 'The Dark Side of the Moon', releaseYear = 1973, publisher = 'Harvest' }]
+}
+```
+
+Albums of the publisher `EMI` with their artists:
+
+```text
+AlbumWithArtist  {
+    artist = Artist { id = 5, name = 'Queen', type = 'band', formationYear = 1970, dissolutionYear = 2018, officialSite = 'https://www.queenonline.com' }
+    album =
+        Album { id = 5, artistId = 5, title = 'A Night at the Opera', releaseYear = 1975, publisher = 'EMI' }
+}
 ```
 
 ## Notes
@@ -265,12 +328,14 @@ discographyService.getDiscographyByArtistId(artistId).ifPresentOrElse(System.out
 - This is an educational JDBC project and does not use Hibernate, JPA or another ORM.
 - SQL parameters are passed through `PreparedStatement`, never concatenated into SQL text.
 - `DaoHelpers.executeQuery` maps each `ResultSet` row using `RowMapper`.
-- The discography is built from two DAO queries and combined in Java.
+- The discography is built with two DAO queries (`getArtistById` and `getAlbumsByArtistId`) and combined in Java. The publisher query uses one `JOIN`.
 - Album editing and deletion verify that the album belongs to the selected artist.
 - Album insert and edit operations verify that the release year is not earlier than the artist's formation year.
-- DAO exceptions are converted to `RuntimeException` and handled by the console menu.
+- Inserts, updates and deletes throw a `RuntimeException` when the database call fails. The menu in `Main` catches it and prints a short message, so the program keeps running. Read queries print the error to the console and return an empty list. A real application would handle all errors in the same way.
 - Real passwords should not be committed to the repository.
+- User input is read and checked in `InputHelpers`. If the input is not valid, the program asks again.
+- Every DAO call opens its own database connection. This keeps the code simple, but it is not meant for a real application.
 
 ## License
 
-Personal learning project. All rights reserved.
+This is a personal learning project. All rights reserved.
