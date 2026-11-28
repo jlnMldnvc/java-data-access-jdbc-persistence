@@ -185,7 +185,7 @@ Create `src/main/resources/db.properties` locally. This file is ignored by `.git
 1. Start MySQL Server.
 2. Run `src/main/resources/database.sql`.
 3. Set `DB_USER` and `DB_PASSWORD`, or create a local `db.properties`.
-4. Run `my.Main` from IntelliJ IDEA.
+4. Run `Main` from IntelliJ IDEA.
 
 ## Console Menu
 

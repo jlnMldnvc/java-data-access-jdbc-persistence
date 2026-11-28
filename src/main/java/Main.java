@@ -1,0 +1,70 @@
+import console.AlbumMenuActions;
+import console.ArtistMenuActions;
+import console.InputHelpers;
+import dao.AlbumDao;
+import dao.ArtistDao;
+import model.Discography;
+import service.DiscographyService;
+
+import java.util.NoSuchElementException;
+import java.util.Optional;
+import java.util.Scanner;
+
+
+public class Main {
+    private final ArtistDao artistDao = new ArtistDao();
+    private final AlbumDao albumDao = new AlbumDao();
+
+    private static final Scanner scanner = new Scanner(System.in);
+    private final InputHelpers inputHelpers = new InputHelpers(scanner);
+
+    private final ArtistMenuActions artistActions = new ArtistMenuActions(artistDao, inputHelpers);
+    private final AlbumMenuActions albumActions = new AlbumMenuActions(albumDao, artistDao, inputHelpers);
+
+    private final DiscographyService discographyService = new DiscographyService(artistDao, albumDao);
+
+    public static void main(String[] args) {
+        new Main().run();
+    }
+
+    private void showDiscographyByArtistId() {
+        int id = inputHelpers.readPositiveInt("Enter artist ID:");
+        Optional<Discography> optionalDiscography = discographyService.getDiscographyByArtistId(id);
+        optionalDiscography.ifPresentOrElse(
+                System.out::println,
+                () -> System.out.println("No artist found with ID " + id + ".")
+        );
+    }
+    //
+
+    private void run() {
+
+        boolean running = true;
+        while (running) {
+            System.out.println("""
+                    
+                    1. Manage artists
+                    2. Manage albums
+                    3. Show discography
+                    0. Exit
+                    """);
+            try {
+                int choice = inputHelpers.readIntInRange("Choose option 0-3:", 0, 3);
+                switch (choice) {
+                    case 1 -> artistActions.manageArtists();
+                    case 2 -> albumActions.manageAlbums();
+                    case 3 -> showDiscographyByArtistId();
+                    case 0 -> running = false;
+                    default -> System.out.println("Invalid option, choose 0-3.");
+                }
+            } catch (NoSuchElementException e) {
+                running = false;
+            } catch (RuntimeException e) {
+                if (e.getCause() != null)
+                    System.out.println("Database error: " + e.getMessage() + " (" + e.getCause().getMessage() + ")");
+                else
+                    System.out.println("Database error: " + e.getMessage());
+            }
+        }
+    }
+}
