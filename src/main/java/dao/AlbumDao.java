@@ -70,7 +70,6 @@ public class AlbumDao {
     }
 
 
-    //Album getAlbumById(int id)
     public Optional<Album> getAlbumById(int id) {
 
         //String sql = "SELECT * FROM album WHERE id = ?";

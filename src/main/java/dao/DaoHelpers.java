@@ -3,6 +3,7 @@ package dao;
 import model.Album;
 import model.AlbumWithArtist;
 import model.Artist;
+import model.ArtistType;
 import util.DatabaseUtil;
 
 import java.sql.*;
@@ -15,7 +16,10 @@ public final class DaoHelpers {
 
     static void setArtistFields(Artist artist, PreparedStatement statement) throws SQLException {
         statement.setString(1, artist.getName());
-        statement.setString(2, artist.getType());
+
+        //statement.setString(2, artist.getType());
+        statement.setString(2, artist.getType().dbValue());
+
         statement.setInt(3, artist.getFormationYear());
         if (artist.getDissolutionYear() != null) {
             statement.setInt(4, artist.getDissolutionYear());
@@ -39,12 +43,20 @@ public final class DaoHelpers {
         Artist artist = new Artist();
         artist.setId(resultSet.getInt("id"));
         artist.setName(resultSet.getString("name"));
-        artist.setType(resultSet.getString("type"));
+
+        //artist.setType(resultSet.getString("type"));
+        String artistType = resultSet.getString("type");
+        ArtistType type = ArtistType.parse(artistType).orElseThrow();
+        artist.setType(type);
+
         artist.setFormationYear(resultSet.getInt("formation_year"));
-        //
+
         int dissolutionYear = resultSet.getInt("dissolution_year");
-        artist.setDissolutionYear(resultSet.wasNull() ? null : dissolutionYear);
-        //
+        if (resultSet.wasNull())
+            artist.setDissolutionYear(null);
+        else
+            artist.setDissolutionYear(dissolutionYear);
+
         artist.setOfficialSite(resultSet.getString("official_site"));
         return artist;
     }
@@ -95,7 +107,12 @@ public final class DaoHelpers {
         Artist artist = new Artist();
         artist.setId(resultSet.getInt("artist_id"));
         artist.setName(resultSet.getString("artist_name"));
-        artist.setType(resultSet.getString("artist_type"));
+
+        //artist.setType(resultSet.getString("artist_type"));
+        String artistType = resultSet.getString("artist_type");
+        ArtistType type = ArtistType.parse(artistType).orElseThrow();
+        artist.setType(type);
+
         artist.setFormationYear(resultSet.getInt("formation_year"));
         int dissolutionYear = resultSet.getInt("dissolution_year");
         artist.setDissolutionYear(resultSet.wasNull() ? null : dissolutionYear);

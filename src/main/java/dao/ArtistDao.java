@@ -1,6 +1,7 @@
 package dao;
 
 import model.Artist;
+import model.ArtistType;
 import util.DatabaseUtil;
 
 import java.sql.*;
@@ -86,14 +87,18 @@ public class ArtistDao {
         return artists.stream().findFirst();
     }
 
-    public List<Artist> getArtistsByType(String type) {
+    //public List<Artist> getArtistsByType(String type) {
+    public List<Artist> getArtistsByType(ArtistType type) {
+
         //String sql = "SELECT * FROM artist WHERE type = ?";
         String sql = """
                 SELECT id, name, type, formation_year, dissolution_year, official_site
                 FROM artist
                 WHERE type = ?
                 ORDER BY name""";
-        return DaoHelpers.executeQuery(sql, DaoHelpers::mapArtist, type);
+
+        //return DaoHelpers.executeQuery(sql, DaoHelpers::mapArtist, type);
+        return DaoHelpers.executeQuery(sql, DaoHelpers::mapArtist, type.dbValue());
     }
 
 

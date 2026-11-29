@@ -5,7 +5,10 @@ import java.text.MessageFormat;
 public final class Artist {
     private int id;
     private String name;
-    private String type;
+
+    //private String type;
+    private ArtistType type;
+
     private int formationYear;
     private Integer dissolutionYear;
     private String officialSite;
@@ -13,7 +16,7 @@ public final class Artist {
     public Artist() {
     }
 
-    private Artist(int id, String name, String type, int formationYear, Integer dissolutionYear, String officialSite) {
+    private Artist(int id, String name, ArtistType type, int formationYear, Integer dissolutionYear, String officialSite) {
         this.id = id;
         this.name = name;
         this.type = type;
@@ -22,15 +25,15 @@ public final class Artist {
         this.officialSite = officialSite;
     }
 
-    private Artist(String name, String type, int formationYear, Integer dissolutionYear, String officialSite) {
+    private Artist(String name, ArtistType type, int formationYear, Integer dissolutionYear, String officialSite) {
         this(0, name, type, formationYear, dissolutionYear, officialSite);
     }
 
-    public static Artist createArtist(int id, String name, String type, int formationYear, Integer dissolutionYear, String officialSite) {
+    public static Artist createArtist(int id, String name, ArtistType type, int formationYear, Integer dissolutionYear, String officialSite) {
         return new Artist(id, name, type, formationYear, dissolutionYear, officialSite);
     }
 
-    public static Artist newArtist(String name, String type, int formationYear, Integer dissolutionYear, String officialSite) {
+    public static Artist newArtist(String name, ArtistType type, int formationYear, Integer dissolutionYear, String officialSite) {
         return new Artist(name, type, formationYear, dissolutionYear, officialSite);
     }
 
@@ -50,13 +53,14 @@ public final class Artist {
         this.name = name;
     }
 
-    public String getType() {
+    //
+    public ArtistType getType() {
         return type;
     }
-
-    public void setType(String type) {
+    public void setType(ArtistType type) {
         this.type = type;
     }
+    //
 
     public int getFormationYear() {
         return formationYear;
