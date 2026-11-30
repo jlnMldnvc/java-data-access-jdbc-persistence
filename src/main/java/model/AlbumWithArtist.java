@@ -3,6 +3,6 @@ package model;
 public record AlbumWithArtist(Artist artist, Album album) {
     @Override
     public String toString() {
-        return "AlbumWithArtist  {\n\tartist = " + artist + "\n\talbum = " + album + "\n}";
+        return "AlbumWithArtist {\n\tartist = " + artist + "\n\talbum = " + album + "\n}";
     }
 }

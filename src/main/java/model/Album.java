@@ -10,18 +10,6 @@ public final class Album {
     public Album() {
     }
 
-    private Album(int id, int artistId, String title, int releaseYear, String publisher) {
-        this.id = id;
-        this.artistId = artistId;
-        this.title = title;
-        this.releaseYear = releaseYear;
-        this.publisher = publisher;
-    }
-
-    public static Album createAlbum(int id, int artistId, String title, int releaseYear, String publisher) {
-        return new Album(id, artistId, title, releaseYear, publisher);
-    }
-
     public void setId(int id) {
         this.id = id;
     }

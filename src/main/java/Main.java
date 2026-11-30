@@ -1,6 +1,7 @@
 import console.AlbumMenu;
 import console.ArtistMenu;
 import console.ConsoleIO;
+import console.Menu;
 import dao.AlbumDao;
 import dao.ArtistDao;
 import model.Discography;
@@ -18,9 +19,8 @@ public class Main {
     private static final Scanner scanner = new Scanner(System.in);
     private final ConsoleIO consoleIO = new ConsoleIO(scanner);
 
-    //private final ArtistMenu artistActions = new ArtistMenu(artistDao, consoleIO);
-    private final ArtistMenu artistActions = new ArtistMenu(artistDao,albumDao, consoleIO);
-    private final AlbumMenu albumActions = new AlbumMenu(albumDao, artistDao, consoleIO);
+    private final ArtistMenu artistMenu = new ArtistMenu(artistDao,albumDao, consoleIO);
+    private final AlbumMenu albumMenu = new AlbumMenu(albumDao, artistDao, consoleIO);
 
     private final DiscographyService discographyService = new DiscographyService(artistDao, albumDao);
 
@@ -39,11 +39,10 @@ public class Main {
     //
 
     private void run() {
-
-        boolean running = true;
+        /*boolean running = true;
         while (running) {
             System.out.println("""
-                    
+
                     1. Manage artists
                     2. Manage albums
                     3. Show discography
@@ -56,17 +55,30 @@ public class Main {
                     case 2 -> albumActions.manageAlbums();
                     case 3 -> showDiscographyByArtistId();
                     case 0 -> running = false;
-                    //default -> System.out.println("Invalid option, choose 0-3.");
                 }
             } catch (NoSuchElementException e) {
                 running = false;
             } catch (RuntimeException e) {
-                //e.printStackTrace();
                 if (e.getCause() != null)
                     System.out.println("Database error: " + e.getMessage() + " (" + e.getCause().getMessage() + ")");
                 else
                     System.out.println("Database error: " + e.getMessage());
+            } catch (Exception e) {
+                System.out.println("Unexpected error: " + e.getMessage());
             }
+        }*/
+
+        try {
+            new Menu("Main menu:", "Exit", consoleIO,
+                    Menu.item("Manage artists", artistMenu::manageArtists),
+                    Menu.item("Manage albums", albumMenu::manageAlbums),
+                    Menu.item("Show discography", this::showDiscographyByArtistId)
+            ).run();
+        } catch (NoSuchElementException e) {
+            // unos je završen (Ctrl+D), tiho izlazimo
+        } catch (RuntimeException e) {
+            System.out.println("Unexpected error: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 }

@@ -11,26 +11,23 @@ import java.util.Optional;
 public class ArtistDao {
 
     public int insertArtist(Artist artist) {
-        //
         String sql = """
                 INSERT INTO artist (name, type, formation_year, dissolution_year, official_site) 
                 VALUES (?, ?, ?, ?, ?)""";
         try (Connection connection = DatabaseUtil.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             DaoHelpers.setArtistFields(artist, statement);
-
             statement.executeUpdate();
-
             try (ResultSet resultSet = statement.getGeneratedKeys()) {
                 if (resultSet.next()) {
                     return resultSet.getInt(1);
                 }
             }
-
-            throw new IllegalStateException("Insert succeeded, but no artist ID was returned.");
-
+            //throw new IllegalStateException("Insert succeeded, but no artist ID was returned.");
+            throw new DataAccessException("Insert succeeded, but no artist ID was returned.");
         } catch (SQLException e) {
-            throw new RuntimeException("Failed to insert artist: " + artist, e);
+            //throw new RuntimeException("Failed to insert artist: " + artist, e);
+            throw new DataAccessException("Failed to insert artist: " + artist, e);
         }
     }
 
@@ -45,7 +42,8 @@ public class ArtistDao {
             statement.setInt(6, id);
             return statement.executeUpdate() > 0;
         } catch (SQLException e) {
-            throw new RuntimeException("Failed to update artist with ID " + id, e);
+            //throw new RuntimeException("Failed to update artist with ID " + id, e);
+            throw new DataAccessException("Failed to update artist with ID " + id, e);
         }
     }
 
@@ -56,13 +54,12 @@ public class ArtistDao {
             statement.setInt(1, id);
             return statement.executeUpdate() > 0;
         } catch (SQLException e) {
-            throw new RuntimeException("Failed to delete artist with ID " + id, e);
+            //throw new RuntimeException("Failed to delete artist with ID " + id, e);
+            throw new DataAccessException("Failed to delete artist with ID " + id, e);
         }
     }
 
     public List<Artist> getAllArtists() {
-
-        //String sql = "SELECT * FROM artist";
         String sql = """
                 SELECT id, name, type, formation_year, dissolution_year, official_site
                 FROM artist
@@ -70,40 +67,26 @@ public class ArtistDao {
         return DaoHelpers.executeQuery(sql, DaoHelpers::mapArtist);
     }
 
-    //public Artist getArtistById(int id) {
     public Optional<Artist> getArtistById(int id) {
-
-        //String sql = "SELECT * FROM artist WHERE id = ?";
         String sql = """
                 SELECT id, name, type, formation_year, dissolution_year, official_site
                 FROM artist
                 WHERE id = ?""";
-
         List<Artist> artists = DaoHelpers.executeQuery(sql, DaoHelpers::mapArtist, id);
-
-       /*if (!artists.isEmpty()) {            return artists.getFirst();
-        } else {            return null;        }*/
-
         return artists.stream().findFirst();
     }
 
-    //public List<Artist> getArtistsByType(String type) {
     public List<Artist> getArtistsByType(ArtistType type) {
-
-        //String sql = "SELECT * FROM artist WHERE type = ?";
         String sql = """
                 SELECT id, name, type, formation_year, dissolution_year, official_site
                 FROM artist
                 WHERE type = ?
                 ORDER BY name""";
-
-        //return DaoHelpers.executeQuery(sql, DaoHelpers::mapArtist, type);
         return DaoHelpers.executeQuery(sql, DaoHelpers::mapArtist, type.dbValue());
     }
 
 
     public List<Artist> getArtistsFormedAfter(int year) {
-        //String sql = "SELECT * FROM artist WHERE formation_year > ?";
         String sql = """
                 SELECT id, name, type, formation_year, dissolution_year, official_site
                 FROM artist

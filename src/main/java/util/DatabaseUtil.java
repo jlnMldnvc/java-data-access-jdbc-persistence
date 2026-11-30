@@ -17,9 +17,6 @@ public class DatabaseUtil {
                     + "&allowPublicKeyRetrieval=true";
 
     // Credentials come from environment variables, so no password is stored in the code
-    /*private static final String USER = System.getenv().getOrDefault("DB_USER", "root");
-    private static final String PASSWORD = System.getenv().getOrDefault("DB_PASSWORD", "root");*/
-
     private static final Properties properties = loadProperties();   // properties ( key?, value* )
 
     private static final String USER = System.getenv().getOrDefault("DB_USER", properties.getProperty("DB_USER", "root"));
@@ -35,7 +32,7 @@ public class DatabaseUtil {
             } else
                 properties.load(input);
         } catch (IOException e) {
-            throw new RuntimeException("Failed to load db.properties.", e);
+            throw new IllegalStateException("Failed to load db.properties.", e);
         }
         return properties;
     }

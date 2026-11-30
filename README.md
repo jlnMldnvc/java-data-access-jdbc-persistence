@@ -13,7 +13,7 @@ A console application for managing musical artists and their albums in a MySQL d
 - [Database Setup](#database-setup)
 - [Connection Settings](#connection-settings)
 - [Running the Project](#running-the-project)
-- [Console Menu](#console-menu)
+- [Console console.Menu](#console-menu)
 - [Usage Examples](#usage-examples)
 - [Notes](#notes)
 - [License](#license)
@@ -187,7 +187,7 @@ Create `src/main/resources/db.properties` locally. This file is ignored by `.git
 3. Set `DB_USER` and `DB_PASSWORD`, or create a local `db.properties`.
 4. Run `Main` from IntelliJ IDEA.
 
-## Console Menu
+## Console console.Menu
 
 ### Main menu
 
