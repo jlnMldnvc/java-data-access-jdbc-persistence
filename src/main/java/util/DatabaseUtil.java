@@ -17,7 +17,7 @@ public class DatabaseUtil {
                     + "&allowPublicKeyRetrieval=true";
 
     // Credentials come from environment variables, so no password is stored in the code
-    private static final Properties properties = loadProperties();   // properties ( key?, value* )
+    private static final Properties properties = loadProperties();   // properties ( key, value)
 
     private static final String USER = System.getenv().getOrDefault("DB_USER", properties.getProperty("DB_USER", "root"));
     private static final String PASSWORD = System.getenv().getOrDefault("DB_PASSWORD", properties.getProperty("DB_PASSWORD", ""));
@@ -29,19 +29,19 @@ public class DatabaseUtil {
             if (input == null) {
                 System.out.println("db.properties not found. Using environment variables or defaults.");
                 return properties;
-            } else
-                properties.load(input);
+            } else properties.load(input);
         } catch (IOException e) {
             throw new IllegalStateException("Failed to load db.properties.", e);
         }
         return properties;
     }
 
-    public static Connection getConnection() {
-        try {
-            return DriverManager.getConnection(URL, USER, PASSWORD);
-        } catch (SQLException e) {
+    //public static Connection getConnection() {
+    public static Connection getConnection() throws SQLException {
+        /*try {*/
+        return DriverManager.getConnection(URL, USER, PASSWORD);
+        /*} catch (SQLException e) {
             throw new RuntimeException(e);
-        }
+        }*/
     }
 }
