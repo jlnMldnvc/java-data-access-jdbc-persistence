@@ -13,8 +13,9 @@ A console application for managing musical artists and their albums in a MySQL d
 - [Database Setup](#database-setup)
 - [Connection Settings](#connection-settings)
 - [Running the Project](#running-the-project)
-- [Console console.Menu](#console-menu)
+- [Console Menu](#console-menu)
 - [Usage Examples](#usage-examples)
+- [Validation](#validation)
 - [Notes](#notes)
 - [License](#license)
 - [Acknowledgments](#acknowledgments)
@@ -29,7 +30,7 @@ Main components:
 - DAO classes: `ArtistDao`, `AlbumDao`, with shared code in `DaoHelpers`
 - `RowMapper<T>`: a functional interface that maps one `ResultSet` row to an object of type `T`
 - Services: `AlbumService`, `DiscographyService`
-- Console layer: `ArtistMenuActions` and `AlbumMenuActions` handle menu actions; `InputHelpers` reads and validates basic user input
+- Console layer: `Menu`,`ArtistMenuActions` and `AlbumMenuActions` handle menu actions; `ConsoleIO` reads and validates basic user input
 - Entry point: `Main` (menu)
 - Connection utility: `DatabaseUtil` (creates the JDBC connection)
 
@@ -52,6 +53,14 @@ The earlier, simpler versions of the code are kept as comments on purpose (for e
 - Show albums of a publisher together with their artists using an SQL `JOIN`
 - Validate basic input such as required text, menu choices, positive numbers and artist type. Some business-rule validation failures cancel the current operation.
 - Rows are mapped to Java objects (`Artist`, `Album`). The application never prints a `ResultSet` directly
+- Generic reusable menu built with `Menu.Item`
+- Typed artist types represented by `ArtistType` (`SOLO`, `BAND`)
+- Separate album and artist validators
+- Validation of existing albums before changing an artist
+- Generated IDs for newly inserted artists and albums
+- Custom `DataAccessException` for database errors
+- Empty-list messages through `ConsoleIO.printAll()`
+- Input ranges and optional/clearable values through `ConsoleIO`
 
 ## Technologies
 
@@ -71,27 +80,30 @@ The earlier, simpler versions of the code are kept as comments on purpose (for e
 └── src/
     └── main/
         ├── java/
-        │   └── my/
-        │       ├── Main.java
-        │       ├── console/
-        │       │   ├── AlbumMenuActions.java
-        │       │   ├── ArtistMenuActions.java
-        │       │   └── InputHelpers.java
-        │       ├── dao/
-        │       │   ├── AlbumDao.java
-        │       │   ├── ArtistDao.java
-        │       │   ├── DaoHelpers.java
-        │       │   └── RowMapper.java
-        │       ├── model/
-        │       │   ├── Album.java
-        │       │   ├── AlbumWithArtist.java
-        │       │   ├── Artist.java
-        │       │   └── Discography.java
-        │       ├── service/
-        │       │   ├── AlbumService.java
-        │       │   └── DiscographyService.java
-        │       └── util/
-        │           └── DatabaseUtil.java
+        │   ├── Main.java
+        │   ├── console/
+        │   │   ├── AlbumMenu.java
+        │   │   ├── ArtistMenu.java
+        │   │   ├── ConsoleIO.java
+        │   │   └── Menu.java
+        │   ├── dao/
+        │   │   ├── AlbumDao.java
+        │   │   ├── ArtistDao.java
+        │   │   ├── DaoHelpers.java
+        │   │   ├── DataAccessException.java
+        │   │   └── RowMapper.java
+        │   ├── model/
+        │   │   ├── Album.java
+        │   │   ├── AlbumWithArtist.java
+        │   │   ├── Artist.java
+        │   │   ├── ArtistType.java
+        │   │   └── Discography.java
+        │   ├── service/
+        │   │   ├── AlbumValidator.java
+        │   │   ├── ArtistValidator.java
+        │   │   └── DiscographyService.java
+        │   └── util/
+        │       └── DatabaseUtil.java
         └── resources/
             ├── database.sql
             └── db.properties.example
@@ -233,6 +245,26 @@ After choosing an artist, the album submenu provides:
 
 The program asks for the ID, type, year or publisher when it needs it. When editing an artist, leave a field blank to keep its current value. Enter `null` for the official website to clear it. A blank dissolution-year entry keeps its current value.
 
+## Validation
+
+### Artist validation
+
+- Name is required and cannot exceed 150 characters
+- Type is required
+- Formation year must be between 1900 and the current year
+- Dissolution year cannot be earlier than formation year
+- Dissolution year cannot be in the future
+- Official website cannot exceed 255 characters
+- Existing albums are checked before artist changes are saved
+
+### Album validation
+
+- Title is required and cannot exceed 180 characters
+- Publisher is required and cannot exceed 150 characters
+- Release year cannot be later than the next year
+- Release year cannot be earlier than the artist formation year
+- Release year cannot be later than the artist dissolution year
+
 ## Usage Examples
 
 ### Show all artists
@@ -315,6 +347,13 @@ AlbumWithArtist  {
 - Real passwords should not be committed to the repository.
 - `InputHelpers` validates basic input such as required text, menu choices, positive numbers and artist type. Some business-rule validation failures cancel the current operation.
 - Every DAO call opens its own database connection. This keeps the code simple, but it is not meant for a real application.
+- DAO methods wrap SQL failures in `DataAccessException`
+- `Menu.run()` handles `DataAccessException` and prints a database error
+- `Main.run()` handles unexpected runtime errors
+- `ArtistValidator.validateAgainstAlbums()` prevents artist changes that would invalidate existing albums
+- `Discography` uses an immutable copy of its album list
+- `ArtistType` is used instead of plain strings for artist types
+- No real database credentials should be committed
 
 ## License
 
