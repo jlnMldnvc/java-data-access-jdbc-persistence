@@ -16,16 +16,10 @@ public final class DaoHelpers {
 
     static void setArtistFields(Artist artist, PreparedStatement statement) throws SQLException {
         statement.setString(1, artist.getName());
-
-        //statement.setString(2, artist.getType());
         statement.setString(2, artist.getType().dbValue());
-
         statement.setInt(3, artist.getFormationYear());
-        if (artist.getDissolutionYear() != null) {
-            statement.setInt(4, artist.getDissolutionYear());
-        } else {
-            statement.setNull(4, Types.INTEGER);
-        }
+        if (artist.getDissolutionYear() != null) statement.setInt(4, artist.getDissolutionYear());
+        else statement.setNull(4, Types.INTEGER);
         statement.setString(5, artist.getOfficialSite());
     }
 
@@ -43,25 +37,17 @@ public final class DaoHelpers {
         Artist artist = new Artist();
         artist.setId(resultSet.getInt("id"));
         artist.setName(resultSet.getString("name"));
-//
-        //artist.setType(resultSet.getString("type"));
         String artistType = resultSet.getString("type");
         //
-        //ArtistType type = ArtistType.parse(artistType).orElseThrow();
         ArtistType type = ArtistType
                 .parse(artistType)
                 .orElseThrow(() -> new DataAccessException("Unknown artist type in database: " + artistType));
         //
         artist.setType(type);
-
         artist.setFormationYear(resultSet.getInt("formation_year"));
-
         int dissolutionYear = resultSet.getInt("dissolution_year");
-        if (resultSet.wasNull())
-            artist.setDissolutionYear(null);
-        else
-            artist.setDissolutionYear(dissolutionYear);
-
+        if (resultSet.wasNull()) artist.setDissolutionYear(null);
+        else artist.setDissolutionYear(dissolutionYear);
         artist.setOfficialSite(resultSet.getString("official_site"));
         return artist;
     }
@@ -109,26 +95,23 @@ public final class DaoHelpers {
         album.setTitle(resultSet.getString("album_title"));
         album.setReleaseYear(resultSet.getInt("release_year"));
         album.setPublisher(resultSet.getString("publisher"));
-        //
+
         Artist artist = new Artist();
         artist.setId(resultSet.getInt("artist_id"));
         artist.setName(resultSet.getString("artist_name"));
 
-        //artist.setType(resultSet.getString("artist_type"));
         String artistType = resultSet.getString("artist_type");
-        //
-        //ArtistType type = ArtistType.parse(artistType).orElseThrow();
         ArtistType type = ArtistType
                 .parse(artistType)
                 .orElseThrow(() -> new DataAccessException("Unknown artist type in database: " + artistType));
-        //
         artist.setType(type);
 
         artist.setFormationYear(resultSet.getInt("formation_year"));
-        int dissolutionYear = resultSet.getInt("dissolution_year");
-        artist.setDissolutionYear(resultSet.wasNull() ? null : dissolutionYear);
-        artist.setOfficialSite(resultSet.getString("official_site"));
         //
+        int dissolutionYear = resultSet.getInt("dissolution_year");
+        artist.setDissolutionYear(resultSet.wasNull() ? null : dissolutionYear);    // must be in 2 lines
+        //
+        artist.setOfficialSite(resultSet.getString("official_site"));
         return new AlbumWithArtist(artist, album);
     }
 }

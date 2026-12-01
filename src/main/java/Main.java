@@ -29,45 +29,15 @@ public class Main {
     }
 
     private void showDiscographyByArtistId() {
-        int id = consoleIO.readPositiveInt("Enter artist ID:");
-        Optional<Discography> optionalDiscography = discographyService.getDiscographyByArtistId(id);
-        optionalDiscography.ifPresentOrElse(
+        int artistId = consoleIO.readPositiveInt("Enter artist ID:");
+        Optional<Discography> result = discographyService.getDiscographyByArtistId(artistId);
+        result.ifPresentOrElse(
                 System.out::println,
-                () -> System.out.println("No artist found with ID " + id + ".")
+                () -> System.out.println("No artist found with ID " + artistId + ".")
         );
     }
-    //
 
     private void run() {
-        /*boolean running = true;
-        while (running) {
-            System.out.println("""
-
-                    1. Manage artists
-                    2. Manage albums
-                    3. Show discography
-                    0. Exit
-                    """);
-            try {
-                int choice = consoleIO.readIntInRange("Choose option 0-3:", 0, 3);
-                switch (choice) {
-                    case 1 -> artistActions.manageArtists();
-                    case 2 -> albumActions.manageAlbums();
-                    case 3 -> showDiscographyByArtistId();
-                    case 0 -> running = false;
-                }
-            } catch (NoSuchElementException e) {
-                running = false;
-            } catch (RuntimeException e) {
-                if (e.getCause() != null)
-                    System.out.println("Database error: " + e.getMessage() + " (" + e.getCause().getMessage() + ")");
-                else
-                    System.out.println("Database error: " + e.getMessage());
-            } catch (Exception e) {
-                System.out.println("Unexpected error: " + e.getMessage());
-            }
-        }*/
-
         try {
             new Menu("Main menu:", "Exit", consoleIO,
                     Menu.item("Manage artists", artistMenu::manageArtists),
@@ -75,10 +45,10 @@ public class Main {
                     Menu.item("Show discography", this::showDiscographyByArtistId)
             ).run();
         } catch (NoSuchElementException e) {
-            // unos je završen (Ctrl+D), tiho izlazimo
+            // input finished (Ctrl+D), quiet exit
         } catch (RuntimeException e) {
             System.out.println("Unexpected error: " + e.getMessage());
-            e.printStackTrace();
+            //e.printStackTrace();
         }
     }
 }
