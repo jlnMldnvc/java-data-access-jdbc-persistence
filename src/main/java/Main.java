@@ -4,13 +4,12 @@ import console.ConsoleIO;
 import console.Menu;
 import dao.AlbumDao;
 import dao.ArtistDao;
+import console.InputClosedException;
 import model.Discography;
 import service.DiscographyService;
 
-import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.Scanner;
-
 
 public class Main {
     private final ArtistDao artistDao = new ArtistDao();
@@ -44,7 +43,10 @@ public class Main {
                     Menu.item("Manage albums", albumMenu::manageAlbums),
                     Menu.item("Show discography", this::showDiscographyByArtistId)
             ).run();
-        } catch (NoSuchElementException e) {
+
+        //} catch (NoSuchElementException e) {
+        } catch (InputClosedException e) {
+
             // input finished (Ctrl+D), quiet exit
         } catch (RuntimeException e) {
             System.out.println("Unexpected error: " + e.getMessage());
