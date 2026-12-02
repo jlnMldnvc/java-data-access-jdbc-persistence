@@ -44,7 +44,7 @@ public final class ArtistValidator {
         return Optional.empty();
     }
 
-    // Pravilo koje fali: nove godine umetnika ne smeju da naruše postojeće albume.
+    // nove godine umetnika ne smeju da naruše postojeće albume
     public static Optional<String> validateAgainstAlbums(Artist artist, List<Album> albums) {
         for (Album album : albums) {
             Optional<String> error = AlbumValidator.validate(artist, album);

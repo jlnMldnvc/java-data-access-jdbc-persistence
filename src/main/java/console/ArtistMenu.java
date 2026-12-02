@@ -6,10 +6,18 @@ import model.Artist;
 import model.ArtistType;
 import service.ArtistValidator;
 
-import java.util.List;
 import java.util.Optional;
 
-public record ArtistMenu(ArtistDao artistDao, AlbumDao albumDao, ConsoleIO consoleIO) {
+public final class ArtistMenu {
+    private final ArtistDao artistDao;
+    private final AlbumDao albumDao;
+    private final ConsoleIO consoleIO;
+
+    public ArtistMenu(ArtistDao artistDao, AlbumDao albumDao, ConsoleIO consoleIO) {
+        this.artistDao = artistDao;
+        this.albumDao = albumDao;
+        this.consoleIO = consoleIO;
+    }
 
     public void manageArtists() {
         new Menu("Artist operations:", consoleIO,
@@ -25,14 +33,12 @@ public record ArtistMenu(ArtistDao artistDao, AlbumDao albumDao, ConsoleIO conso
 
     public void filterArtistsByYear() {
         int year = consoleIO.readPositiveInt("Show artists formed after year:");
-        List<Artist> artists = artistDao.getArtistsFormedAfter(year);
-        ConsoleIO.printAll(artists, "No artists formed after year " + year + ".");
+        ConsoleIO.printAll(artistDao.getArtistsFormedAfter(year), "No artists formed after year " + year + ".");
     }
 
     public void filterArtistsByType() {
         ArtistType type = consoleIO.readArtistType();
-        List<Artist> artists = artistDao.getArtistsByType(type);
-        ConsoleIO.printAll(artists, "No artists found with type " + type + ".");
+        ConsoleIO.printAll(artistDao.getArtistsByType(type), "No artists found with type " + type + ".");
     }
 
     public void deleteArtist() {
@@ -44,7 +50,10 @@ public record ArtistMenu(ArtistDao artistDao, AlbumDao albumDao, ConsoleIO conso
         }
         Artist artist = artistOptional.get();
         System.out.println(artist);
-        int albumCount = albumDao.getAlbumsByArtistId(id).size();
+        //
+        int albumCount = albumDao.countAlbumsByArtistId(id);
+        //int albumCount = albumDao.getAlbumsByArtistId(id).size();
+        //
         if (!consoleIO.readConfirmation("Delete '" + artist.getName() + "' and " + albumCount + " album(s)?")) {
             System.out.println("Deletion cancelled.");
             return;
@@ -73,9 +82,7 @@ public record ArtistMenu(ArtistDao artistDao, AlbumDao albumDao, ConsoleIO conso
 
         readArtistChanges(artist);
 
-        Optional<String> error = ArtistValidator
-                .validate(artist)
-                .or(() -> ArtistValidator.validateAgainstAlbums(artist, albumDao.getAlbumsByArtistId(id)));
+        Optional<String> error = ArtistValidator.validate(artist).or(() -> ArtistValidator.validateAgainstAlbums(artist, albumDao.getAlbumsByArtistId(id)));
         if (error.isPresent()) {
             System.out.println(error.get() + " Update cancelled.");
             return;
@@ -86,16 +93,11 @@ public record ArtistMenu(ArtistDao artistDao, AlbumDao albumDao, ConsoleIO conso
 
     public void showArtistById() {
         int id = consoleIO.readPositiveInt("Enter artist ID:");
-        Optional<Artist> artistOptional = artistDao.getArtistById(id);
-        artistOptional.ifPresentOrElse(
-                System.out::println,
-                () -> System.out.println("No artist found with ID " + id + ".")
-        );
+        artistDao.getArtistById(id).ifPresentOrElse(System.out::println, () -> System.out.println("No artist found with ID " + id + "."));
     }
 
     public void showAllArtists() {
-        List<Artist> artists = artistDao.getAllArtists();
-        ConsoleIO.printAll(artists, "No artists found.");
+        ConsoleIO.printAll(artistDao.getAllArtists(), "No artists found.");
     }
 
     public void addArtist() {

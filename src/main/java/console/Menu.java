@@ -6,17 +6,14 @@ import java.util.List;
 
 public final class Menu {
 
-    public record Item(String label, Runnable action) {
-    }
-
-    public static Item item(String label, Runnable action) {
-        return new Item(label, action);
-    }
-
     private final String title;
     private final String backLabel;
     private final ConsoleIO consoleIO;
     private final List<Item> items;
+
+    public static Item item(String label, Runnable action) {
+        return new Item(label, action);
+    }
 
     public Menu(String title, String backLabel, ConsoleIO consoleIO, Item... items) {
         this.title = title;

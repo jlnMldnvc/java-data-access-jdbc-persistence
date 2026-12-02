@@ -1,23 +1,17 @@
-CREATE DATABASE IF NOT EXISTS `java-data-access-jpa-perzistencija` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS `music_catalog` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
-USE `java-data-access-jpa-perzistencija`;
+USE `music_catalog`;
 
 DROP TABLE IF EXISTS album;
 DROP TABLE IF EXISTS artist;
 
 CREATE TABLE artist (
-                                      /*id INT NOT NULL AUTO_INCREMENT,*/
-                                      id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    /**/
-                                      name VARCHAR(150) NOT NULL,
-    /*type VARCHAR(10) NOT NULL,*/
+    id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(150) NOT NULL,
     type ENUM('solo','band') NOT NULL,
-    /**/
     formation_year INT NOT NULL,
     dissolution_year INT NULL,
-    official_site VARCHAR(255) NULL/*,
-    PRIMARY KEY (id),*/
-    /*CHECK (type IN ('solo' , 'band'))*/
+    official_site VARCHAR(255) NULL
     );
 
 INSERT INTO artist (name, type, formation_year, dissolution_year, official_site)
@@ -30,9 +24,9 @@ VALUES
     ('David Bowie','solo',1967,2016,'https://www.davidbowie.com');
 
 CREATE TABLE album (
-                                     id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-                                     artist_id INT NOT NULL,
-                                     title VARCHAR(180) NOT NULL,
+    id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    artist_id INT NOT NULL,
+    title VARCHAR(180) NOT NULL,
     release_year INT NOT NULL,
     publisher VARCHAR(150) NOT NULL,
     CONSTRAINT fk_album_artist FOREIGN KEY (artist_id) REFERENCES artist (id)

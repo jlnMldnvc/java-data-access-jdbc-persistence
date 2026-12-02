@@ -8,7 +8,7 @@ import java.sql.SQLException;
 import java.util.Properties;
 
 public class DatabaseUtil {
-    private static final String DB_NAME = "java-data-access-jpa-perzistencija";
+    private static final String DB_NAME = "music_catalog";
     private static final String PORT = "3306";
     private static final String URL =
             "jdbc:mysql://localhost:" + PORT + "/" + DB_NAME
@@ -36,12 +36,7 @@ public class DatabaseUtil {
         return properties;
     }
 
-    //public static Connection getConnection() {
     public static Connection getConnection() throws SQLException {
-        /*try {*/
         return DriverManager.getConnection(URL, USER, PASSWORD);
-        /*} catch (SQLException e) {
-            throw new RuntimeException(e);
-        }*/
     }
 }

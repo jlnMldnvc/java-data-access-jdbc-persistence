@@ -37,13 +37,12 @@ public final class DaoHelpers {
         Artist artist = new Artist();
         artist.setId(resultSet.getInt("id"));
         artist.setName(resultSet.getString("name"));
-        String artistType = resultSet.getString("type");
+        /*String artistType = resultSet.getString("type");
+        ArtistType type = ArtistType.parse(artistType).orElseThrow(() -> new DataAccessException("Unknown artist type in database: " + artistType));
+        artist.setType(type);*/
         //
-        ArtistType type = ArtistType
-                .parse(artistType)
-                .orElseThrow(() -> new DataAccessException("Unknown artist type in database: " + artistType));
+        artist.setType(parseArtistType(resultSet.getString("type")));
         //
-        artist.setType(type);
         artist.setFormationYear(resultSet.getInt("formation_year"));
         int dissolutionYear = resultSet.getInt("dissolution_year");
         if (resultSet.wasNull()) artist.setDissolutionYear(null);
@@ -76,13 +75,11 @@ public final class DaoHelpers {
                     statement.setObject(i + 1, params[i]);
                 }
                 try (ResultSet resultSet = statement.executeQuery()) {
-                    while (resultSet.next()) {
+                    while (resultSet.next())
                         list.add(mapper.map(resultSet));    /* this row from DB is mapping in T object */
-                    }
                 }
             }
         } catch (SQLException e) {
-            //throw new RuntimeException("Query failed: " + sql, e);
             throw new DataAccessException("Query failed: " + sql, e);
         }
         return list;
@@ -100,12 +97,12 @@ public final class DaoHelpers {
         artist.setId(resultSet.getInt("artist_id"));
         artist.setName(resultSet.getString("artist_name"));
 
-        String artistType = resultSet.getString("artist_type");
-        ArtistType type = ArtistType
-                .parse(artistType)
-                .orElseThrow(() -> new DataAccessException("Unknown artist type in database: " + artistType));
-        artist.setType(type);
-
+        /*String artistType = resultSet.getString("artist_type");
+        ArtistType type = ArtistType.parse(artistType).orElseThrow(() -> new DataAccessException("Unknown artist type in database: " + artistType));
+        artist.setType(type);*/
+        //
+        artist.setType(parseArtistType(resultSet.getString("artist_type")));
+        //
         artist.setFormationYear(resultSet.getInt("formation_year"));
         //
         int dissolutionYear = resultSet.getInt("dissolution_year");
@@ -114,4 +111,10 @@ public final class DaoHelpers {
         artist.setOfficialSite(resultSet.getString("official_site"));
         return new AlbumWithArtist(artist, album);
     }
+
+    //
+    private static ArtistType parseArtistType(String value) {
+        return ArtistType.parse(value).orElseThrow(() -> new DataAccessException("Unknown artist type in database: " + value));
+    }
+    //
 }

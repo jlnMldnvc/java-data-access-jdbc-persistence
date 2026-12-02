@@ -3,52 +3,61 @@ package console;
 import dao.AlbumDao;
 import dao.ArtistDao;
 import model.Album;
-import model.AlbumWithArtist;
 import model.Artist;
 import service.AlbumValidator;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Stream;
 
-public record AlbumMenu(AlbumDao albumDao, ArtistDao artistDao, ConsoleIO consoleIO) {
+public final class AlbumMenu {
+    private final AlbumDao albumDao;
+    private final ArtistDao artistDao;
+    private final ConsoleIO consoleIO;
 
-    public void showAlbumsByPublisher() {
-        String publisher = consoleIO.readRequiredText("Enter publisher:");
-        List<Album> albums = albumDao.getAlbumsByPublisher(publisher);
-        ConsoleIO.printAll(albums, "No albums found for publisher '" + publisher + "'.");
+    public AlbumMenu(AlbumDao albumDao, ArtistDao artistDao, ConsoleIO consoleIO) {
+        this.albumDao = albumDao;
+        this.artistDao = artistDao;
+        this.consoleIO = consoleIO;
     }
 
+    /*public void showAlbumsByPublisher() {
+        String publisher = consoleIO.readRequiredText("Enter publisher:");
+        ConsoleIO.printAll(albumDao.getAlbumsByPublisher(publisher), "No albums found for publisher '" + publisher + "'.");
+    }*/
+
     public void showAllAlbums() {
-        List<Album> albums = albumDao.getAllAlbums();
-        ConsoleIO.printAll(albums, "No albums found.");
+        ConsoleIO.printAll(albumDao.getAllAlbums(), "No albums found.");
     }
 
     public void showAlbumsWithArtistsByPublisher() {
         String publisher = consoleIO.readRequiredText("Enter publisher:");
-        List<AlbumWithArtist> results = albumDao.getAlbumsWithArtistsByPublisher(publisher);
-        ConsoleIO.printAll(results, "No albums found for publisher '" + publisher + "'.");
+        ConsoleIO.printAll(albumDao.getAlbumsWithArtistsByPublisher(publisher), "No albums found for publisher '" + publisher + "'.");
     }
 
     public void manageAlbums() {
-        new Menu("Album operations:", consoleIO,
+        new Menu("Album operations:",
+                consoleIO,
                 Menu.item("Choose artist and manage their albums", this::manageAlbumsByArtist),
                 Menu.item("Show all albums", this::showAllAlbums),
-                Menu.item("Show albums by publisher", this::showAlbumsByPublisher),
+                //Menu.item("Show albums by publisher", this::showAlbumsByPublisher),
                 Menu.item("Show albums by publisher with artists", this::showAlbumsWithArtistsByPublisher)
         ).run();
     }
 
     public void manageAlbumsByArtist() {
         int artistId = consoleIO.readPositiveInt("Enter artist ID:");
+
         Optional<Artist> artistResult = artistDao.getArtistById(artistId);
         if (artistResult.isEmpty()) {
             System.out.println("No artist found with ID " + artistId + ".");
             return;
         }
+
         Artist artist = artistResult.get();
 
-        new Menu("Albums of " + artist.getName() + " (ID " + artistId + "):", "Back to album menu", consoleIO,
+        new Menu("Albums of " + artist.getName() + " (ID " + artistId + "):",
+                "Back to album menu",
+                consoleIO,
                 Menu.item("Show all albums", () -> showAlbumsForArtist(artistId)),
                 Menu.item("Add new album", () -> addAlbum(artist)),
                 Menu.item("Edit album", () -> editAlbum(artist)),
@@ -57,17 +66,23 @@ public record AlbumMenu(AlbumDao albumDao, ArtistDao artistDao, ConsoleIO consol
     }
 
     private void showAlbumsForArtist(int artistId) {
-        List<Album> albums = albumDao.getAlbumsByArtistId(artistId);
-        ConsoleIO.printAll(albums, "This artist has no albums.");
+        ConsoleIO.printAll(albumDao.getAlbumsByArtistId(artistId), "This artist has no albums.");
     }
 
     private void addAlbum(Artist artist) {
-        int artistId = artist.getId();
         Album album = new Album();
-        album.setArtistId(artistId);
+        album.setArtistId(artist.getId());
         album.setTitle(consoleIO.readRequiredText("Enter album title:"));
         album.setReleaseYear(consoleIO.readPositiveInt("Enter release year:"));
+        //
+        Optional<String> yearError = AlbumValidator.validateReleaseYear(artist, album.getReleaseYear());
+        if (yearError.isPresent()) {
+            System.out.println(yearError.get() + " Album was not added.");
+            return;
+        }
+        //
         album.setPublisher(consoleIO.readRequiredText("Enter publisher:"));
+
         Optional<String> validationError = AlbumValidator.validate(artist, album);
         if (validationError.isPresent()) {
             System.out.println(validationError.get() + " Album was not added.");
@@ -77,8 +92,7 @@ public record AlbumMenu(AlbumDao albumDao, ArtistDao artistDao, ConsoleIO consol
     }
 
     private void editAlbum(Artist artist) {
-        int artistId = artist.getId();
-        List<Album> albums = albumDao.getAlbumsByArtistId(artistId);
+        List<Album> albums = albumDao.getAlbumsByArtistId(artist.getId());
         if (albums.isEmpty()) {
             System.out.println("This artist has no albums.");
             return;
@@ -103,6 +117,7 @@ public record AlbumMenu(AlbumDao albumDao, ArtistDao artistDao, ConsoleIO consol
 
         System.out.println(albumDao.updateAlbum(albumId, album) ? "Album updated." : "Album was not updated.");
     }
+
     private void readAlbumChanges(Album album) {
         album.setTitle(consoleIO.readTextOrKeep("New title", album.getTitle()));
         album.setReleaseYear(consoleIO.readPositiveIntOrKeep("New release year", album.getReleaseYear()));
@@ -110,15 +125,14 @@ public record AlbumMenu(AlbumDao albumDao, ArtistDao artistDao, ConsoleIO consol
     }
 
     private void deleteAlbum(Artist artist) {
-        int artistId = artist.getId();
-        List<Album> albums = albumDao.getAlbumsByArtistId(artistId);
+        List<Album> albums = albumDao.getAlbumsByArtistId(artist.getId());
         if (albums.isEmpty()) {
             System.out.println("This artist has no albums.");
             return;
         }
         albums.forEach(System.out::println);
-        int albumId = consoleIO.readPositiveInt("Enter the album ID to delete:");
 
+        int albumId = consoleIO.readPositiveInt("Enter the album ID to delete:");
         Optional<Album> albumOptional = findAlbum(albums, albumId);
         if (albumOptional.isEmpty()) {
             System.out.println("No album found with ID " + albumId + " for this artist.");
@@ -135,9 +149,6 @@ public record AlbumMenu(AlbumDao albumDao, ArtistDao artistDao, ConsoleIO consol
     }
 
     private Optional<Album> findAlbum(List<Album> albums, int albumId) {
-        Stream<Album> albumsStream = albums
-                .stream()
-                .filter(album -> album.getId() == albumId);
-        return albumsStream.findFirst();
+        return albums.stream().filter(album -> album.getId() == albumId).findFirst();
     }
 }
