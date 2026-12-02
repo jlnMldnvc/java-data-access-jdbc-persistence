@@ -15,6 +15,7 @@ A console application for managing musical artists and their albums in a MySQL d
 - [Running the Project](#running-the-project)
 - [Console Menu](#console-menu)
 - [Usage Examples](#usage-examples)
+- [Example Output](#example-output)
 - [Validation](#validation)
 - [Notes](#notes)
 - [License](#license)
@@ -29,8 +30,8 @@ Main components:
 - Models: `Artist`, `Album`, `Discography`, `AlbumWithArtist`
 - DAO classes: `ArtistDao`, `AlbumDao`, with shared code in `DaoHelpers`
 - `RowMapper<T>`: a functional interface that maps one `ResultSet` row to an object of type `T`
-- Services: `AlbumService`, `DiscographyService`
-- Console layer: `Menu`,`ArtistMenuActions` and `AlbumMenuActions` handle menu actions; `ConsoleIO` reads and validates basic user input
+- Services: `ArtistValidator`, `AlbumValidator`, `DiscographyService`
+- Console layer: `Menu` is a generic menu; `ArtistMenu` and `AlbumMenu` handle menu actions; `ConsoleIO` reads and validates basic user input
 - Entry point: `Main` (menu)
 - Connection utility: `DatabaseUtil` (creates the JDBC connection)
 
@@ -53,7 +54,7 @@ The earlier, simpler versions of the code are kept as comments on purpose (for e
 - Show albums of a publisher together with their artists using an SQL `JOIN`
 - Validate basic input such as required text, menu choices, positive numbers and artist type. Some business-rule validation failures cancel the current operation.
 - Rows are mapped to Java objects (`Artist`, `Album`). The application never prints a `ResultSet` directly
-- Generic reusable menu built with `Menu.Item`
+- Generic reusable menu built with `Menu` and `Menu.item(label, action)`
 - Typed artist types represented by `ArtistType` (`SOLO`, `BAND`)
 - Separate album and artist validators
 - Validation of existing albums before changing an artist
@@ -61,6 +62,8 @@ The earlier, simpler versions of the code are kept as comments on purpose (for e
 - Custom `DataAccessException` for database errors
 - Empty-list messages through `ConsoleIO.printAll()`
 - Input ranges and optional/clearable values through `ConsoleIO`
+- Ask for confirmation before deleting an artist or an album
+- Quiet exit when the console input ends (Ctrl+D)
 
 ## Technologies
 
@@ -85,6 +88,7 @@ The earlier, simpler versions of the code are kept as comments on purpose (for e
         │   │   ├── AlbumMenu.java
         │   │   ├── ArtistMenu.java
         │   │   ├── ConsoleIO.java
+        │   │   ├── InputClosedException.java
         │   │   └── Menu.java
         │   ├── dao/
         │   │   ├── AlbumDao.java
@@ -199,7 +203,7 @@ Create `src/main/resources/db.properties` locally. This file is ignored by `.git
 3. Set `DB_USER` and `DB_PASSWORD`, or create a local `db.properties`.
 4. Run `Main` from IntelliJ IDEA.
 
-## Console console.Menu
+## Console Menu
 
 ### Main menu
 
@@ -229,8 +233,7 @@ Create `src/main/resources/db.properties` locally. This file is ignored by `.git
 |---|---|
 | 1 | Choose an artist and manage their albums |
 | 2 | Show all albums |
-| 3 | Show albums by publisher |
-| 4 | Show albums by publisher with artist details (`JOIN`) |
+| 3 | Show albums by publisher with artist details (`JOIN`) |
 | 0 | Back to the main menu |
 
 After choosing an artist, the album submenu provides:
@@ -243,7 +246,7 @@ After choosing an artist, the album submenu provides:
 | 4 | Delete an album |
 | 0 | Back to the album menu |
 
-The program asks for the ID, type, year or publisher when it needs it. When editing an artist, leave a field blank to keep its current value. Enter `null` for the official website to clear it. A blank dissolution-year entry keeps its current value.
+The program asks for the ID, type, year or publisher when it needs it. When editing an artist, leave a field blank to keep its current value. Enter `null` for the official website or the dissolution year to clear it (a cleared dissolution year means the artist is still active). Deleting an artist or an album asks for a `yes`/`no` confirmation first.
 
 ## Validation
 
@@ -279,7 +282,7 @@ artists.forEach(System.out::println);
 
 ```java
 AlbumDao albumDao = new AlbumDao();
-int artistId = inputHelpers.readPositiveInt("Enter artist ID:");
+int artistId = consoleIO.readPositiveInt("Enter artist ID:");
 List<Album> albums = albumDao.getAlbumsByArtistId(artistId);
 albums.forEach(System.out::println);
 ```
@@ -288,7 +291,7 @@ albums.forEach(System.out::println);
 
 ```java
 DiscographyService discographyService = new DiscographyService(artistDao, albumDao);
-int artistId = inputHelpers.readPositiveInt("Enter artist ID:");
+int artistId = consoleIO.readPositiveInt("Enter artist ID:");
 Optional<Discography> discographyByArtistId = discographyService.getDiscographyByArtistId(artistId);
 discographyByArtistId.ifPresent(System.out::println);
 ```
@@ -297,8 +300,8 @@ discographyByArtistId.ifPresent(System.out::println);
 
 ```java
 Scanner scanner = new Scanner(System.in);
-InputHelpers inputHelpers = new InputHelpers(scanner);
-String publisher = inputHelpers.readRequiredText("Enter publisher:");
+ConsoleIO consoleIO = new ConsoleIO(scanner);
+String publisher = consoleIO.readRequiredText("Enter publisher:");
 List<AlbumWithArtist> results = albumDao.getAlbumsWithArtistsByPublisher(publisher);
 results.forEach(System.out::println);
 ```
@@ -310,7 +313,6 @@ The output below uses the test data from `database.sql`. Operations that change 
 Filter artists by type (`solo`):
 
 ```text
-Artists where type is 'solo':
 Artist { id = 2, name = 'Adele', type = 'solo', formationYear = 2006, dissolutionYear = active, officialSite = 'https://www.adele.com' }
 Artist { id = 4, name = 'Sia', type = 'solo', formationYear = 1999, dissolutionYear = active, officialSite = 'https://www.sia.net' }
 ```
@@ -328,10 +330,9 @@ Discography {
 Albums of the publisher `EMI` with their artists:
 
 ```text
-AlbumWithArtist  {
-    artist = Artist { id = 5, name = 'Queen', type = 'band', formationYear = 1970, dissolutionYear = active, officialSite = 'https://www.queenonline.com' }
-    album =
-        Album { id = 5, artistId = 5, title = 'A Night at the Opera', releaseYear = 1975, publisher = 'EMI' }
+AlbumWithArtist {
+	artist = Artist { id = 5, name = 'Queen', type = 'band', formationYear = 1970, dissolutionYear = active, officialSite = 'https://www.queenonline.com' }
+	album = Album { id = 5, artistId = 5, title = 'A Night at the Opera', releaseYear = 1975, publisher = 'EMI' }
 }
 ```
 
@@ -343,9 +344,9 @@ AlbumWithArtist  {
 - The discography is built with two DAO queries (`getArtistById` and `getAlbumsByArtistId`) and combined in Java. The publisher query uses one `JOIN`.
 - Album editing and deletion verify that the album belongs to the selected artist.
 - Album insert and edit operations check that the release year falls within the artist's formation and dissolution years, when a dissolution year is set.
-- Read and write DAO operations convert SQL errors to `RuntimeException`. The main menu catches these exceptions and displays an error message.
+- Read and write DAO operations convert SQL errors to `DataAccessException`. The menus catch these exceptions and display an error message.
 - Real passwords should not be committed to the repository.
-- `InputHelpers` validates basic input such as required text, menu choices, positive numbers and artist type. Some business-rule validation failures cancel the current operation.
+- `ConsoleIO` validates basic input such as required text, menu choices, positive numbers and artist type. Some business-rule validation failures cancel the current operation.
 - Every DAO call opens its own database connection. This keeps the code simple, but it is not meant for a real application.
 - DAO methods wrap SQL failures in `DataAccessException`
 - `Menu.run()` handles `DataAccessException` and prints a database error
@@ -364,3 +365,4 @@ This is a personal learning project. All rights reserved.
 This project was developed independently as a Java JDBC exercise. AI assistance was used for code review, debugging, documentation, and implementation suggestions. The final code was reviewed and adapted by me.
 
 I used GitHub Copilot (and Claude, ChatGPT) as an AI assistant for code review and README/documentation suggestions. I reviewed, tested, and modified all final implementation decisions.
+ 
